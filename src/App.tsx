@@ -9,6 +9,7 @@ import { WhisperQuote } from './components/WhisperQuote.tsx'
 import { SECTIONS, getItem, getSection } from './data/catalog.ts'
 import { useRoute } from './hooks/useRoute.ts'
 import { AppsView } from './views/AppsView.tsx'
+import { AsciiArtStage } from './views/AsciiArtStage.tsx'
 import { DynamicTextStage } from './views/DynamicTextStage.tsx'
 import { PlaceholderStage } from './views/PlaceholderStage.tsx'
 import { MusicView } from './views/MusicView.tsx'
@@ -72,6 +73,11 @@ export default function App() {
             <DynamicTextStage
               inverted={inverted}
               onInvert={setInverted}
+              itemIndex={itemIndex}
+              itemCount={section.items.length}
+            />
+          ) : item.kind === 'concept' && item.concept === 'ascii-art' ? (
+            <AsciiArtStage
               itemIndex={itemIndex}
               itemCount={section.items.length}
             />

@@ -100,7 +100,7 @@ export type ConceptItem = {
   title: string
   kind: 'concept'
   kicker: string
-  concept: 'dynamic-text' | 'reserved' | 'reference' | 'extruded-3d'
+  concept: 'dynamic-text' | 'reserved' | 'reference' | 'extruded-3d' | 'ascii-art'
   note: string
   href?: string
   hrefLabel?: string
@@ -244,6 +244,14 @@ export const SECTIONS: Section[] = [
         note: 'Static 3D extruded text, after Malvah Studio on Awwwards. Large monochrome letterforms in CSS perspective with depth-of-field blur, film grain, and soft glow.',
         href: 'https://www.awwwards.com/inspiration/preloader-malvah-studio',
         hrefLabel: 'Original on Awwwards ↗',
+      },
+      {
+        id: 'ascii-art',
+        title: 'ASCII Art Generator',
+        kind: 'concept',
+        kicker: '05 — live',
+        concept: 'ascii-art',
+        note: 'Interactive ASCII art generator with 8 crisp styles. Pure TypeScript, no external fonts or network calls. Supports letters, digits, and punctuation with live preview.',
       },
     ],
   },

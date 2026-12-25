@@ -2100,3 +2100,191 @@ html[data-theme='dark'] {
   z-index: 30;
   mix-blend-mode: overlay;
 }
+
+/* =========================================
+   ASCII Art Generator
+   ========================================= */
+
+.ascii-stage {
+  max-width: 980px;
+}
+
+.ascii-controls {
+  margin: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ascii-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.ascii-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 16px;
+  font-style: normal;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.ascii-input:focus {
+  border-color: var(--accent);
+}
+
+.ascii-input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.ascii-btn {
+  padding: 10px 16px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+  white-space: nowrap;
+}
+
+.ascii-btn:hover {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border-color: var(--muted);
+}
+
+.ascii-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ascii-option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ascii-option-inline {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ascii-option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.ascii-option-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-style: normal;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-width: 55px;
+}
+
+.ascii-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ascii-pill {
+  padding: 6px 12px;
+  border: 1px solid var(--faint);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-style: normal;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.ascii-pill:hover {
+  color: var(--fg);
+  border-color: var(--muted);
+}
+
+.ascii-pill.is-active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.ascii-output-wrap {
+  position: relative;
+  margin: 0 0 24px;
+}
+
+.ascii-output {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg) 50%, transparent);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.25;
+  overflow-x: auto;
+  white-space: pre;
+  min-height: 100px;
+}
+
+.ascii-btn-copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+.ascii-btn-copy.is-copied {
+  background: var(--ink-kingdom);
+  border-color: var(--ink-kingdom);
+  color: var(--bg);
+}
+
+@media (max-width: 600px) {
+  .ascii-option-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ascii-option-inline {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ascii-output {
+    font-size: 11px;
+    padding: 14px;
+  }
+
+  .ascii-input {
+    font-size: 14px;
+  }
+}
