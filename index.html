@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/assets/stingin-roger.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="314R8ED — Rrrtfolio. A pirate-spirited playground for stealing, reworking, and remixing cool web ideas."
+    />
+    <title>314R8ED — Rrrtfolio</title>
+    <style>
+      html,
+      body {
+        background: var(--paper-raw, #eeebe4);
+        color: var(--ink-raw, #2b2a27);
+      }
+    </style>
+    <script>
+      (function () {
+        var key = 'rrrtfolio-palette-v3'
+        var palettes = {
+          b: ['#eeebe4', '#e3dfd6', '#2b2a27', '#3f3e3a', '#2b2a27', '#1e245e', '#252c70', '#f0eff7', false],
+          'gray-stone': ['#d9d6ce', '#cdc9c0', '#2b2a27', '#3f3e3a', '#2b2a27', '#1e245e', '#252c70', '#f0eff7', false],
+          concrete: ['#c4c1b9', '#b5b2aa', '#2b2a27', '#3f3e3a', '#2b2a27', '#1e245e', '#252c70', '#f0eff7', false],
+          charcoal: ['#2b2a27', '#1f1e1c', '#eae8e1', '#c4c1b8', '#eae8e1', '#8a92e6', '#a3a9ee', '#17171a', true],
+          ink: ['#17171a', '#101012', '#eae8e1', '#c4c1b8', '#eae8e1', '#9aa2ea', '#b3b8f0', '#17171a', true],
+        }
+        var id = 'b'
+        try {
+          id = localStorage.getItem(key) || 'b'
+        } catch (e) {}
+        if (id === 'e' || id === 'stone' || !palettes[id]) id = 'b'
+        var p = palettes[id]
+        var r = document.documentElement
+        r.dataset.palette = id
+        try {
+          if (localStorage.getItem(key) !== id) localStorage.setItem(key, id)
+        } catch (e) {}
+        if (p[8]) r.dataset.theme = 'dark'
+        else delete r.dataset.theme
+        r.style.setProperty('--paper-raw', p[0])
+        r.style.setProperty('--paper-2', p[1])
+        r.style.setProperty('--ink-raw', p[2])
+        r.style.setProperty('--muted', p[3])
+        r.style.setProperty('--accent', p[4])
+        r.style.setProperty('--ink-kingdom', p[5])
+        r.style.setProperty('--ink-kingdom-mid', p[6])
+        r.style.setProperty('--ink-kingdom-ivory', p[7])
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

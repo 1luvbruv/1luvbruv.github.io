@@ -1,0 +1,882 @@
+/**
+ * Rrrtfolio catalog.
+ *
+ * To add a work, idea, or concept to any section, push an entry onto
+ * that section's `items` array. The nav, side list, and stage all
+ * read from this module — no routing or layout changes required.
+ */
+
+import { SOUNDCLOUD_ENTRIES, type SoundCloudEntry } from './soundcloud.ts'
+
+export const SECTION_IDS = [
+  'music',
+  'cartoons',
+  'memes',
+  'portraits',
+  'stickers',
+  '3apps',
+  'concepts',
+] as const
+
+export type SectionId = (typeof SECTION_IDS)[number]
+
+/** Old hashes that still need to resolve after the six-item nav. */
+export const SECTION_ALIASES: Record<string, SectionId> = {
+  cartoon: 'cartoons',
+  sketches: 'concepts',
+}
+
+/** Short permalinks such as `#cafe-14` or `#/the-waves`. */
+export const ITEM_ALIASES: Record<string, { section: SectionId; item: string }> =
+  {
+    '3bs-weekend-nuggets': { section: 'music', item: '3bs-weekend-nuggets' },
+    'next-thing-touching': { section: 'music', item: 'next-thing-touching' },
+    'cafe-14': { section: 'cartoons', item: 'cafe-14' },
+    'the-waves': { section: 'portraits', item: 'the-waves' },
+    'el-banyo-es-guytarded': {
+      section: 'portraits',
+      item: 'el-banyo-es-guytarded',
+    },
+    'el-banyo': { section: 'portraits', item: 'el-banyo-es-guytarded' },
+    'trench-sers': { section: 'portraits', item: 'trench-sers' },
+    'rob-en-raf-sticker': { section: 'stickers', item: 'rob-en-raf-sticker' },
+    'get-in-loser-rave': { section: 'stickers', item: 'get-in-loser-rave' },
+    'sky-rider': { section: 'stickers', item: 'sky-rider' },
+    'listening-freq': { section: 'stickers', item: 'listening-freq' },
+    'ourcelia': { section: 'stickers', item: 'ourcelia' },
+    'lonely-hunter': { section: 'stickers', item: 'lonely-hunter' },
+    'what-the-fractal': { section: 'stickers', item: 'what-the-fractal' },
+    'beesnees': { section: 'stickers', item: 'beesnees' },
+    'hidden-truth': { section: 'stickers', item: 'hidden-truth' },
+    'psy-frog': { section: 'stickers', item: 'psy-frog' },
+    'holy-cheezus': { section: 'stickers', item: 'holy-cheezus' },
+    'mr-fries': { section: 'stickers', item: 'mr-fries' },
+    'discotheque': { section: 'stickers', item: 'discotheque' },
+    'long-train': { section: 'stickers', item: 'long-train' },
+    'wasnt-me': { section: 'stickers', item: 'wasnt-me' },
+    'kofi': { section: 'stickers', item: 'kofi' },
+    'atcq': { section: 'stickers', item: 'atcq' },
+    'bionic-dub': { section: 'stickers', item: 'bionic-dub' },
+    'de-onzekeringskastjes': {
+      section: 'cartoons',
+      item: 'de-onzekeringskastjes',
+    },
+    'rob-en-raf': { section: 'cartoons', item: 'rob-en-raf-bergbeklimmers' },
+    'rob-en-raf-bergbeklimmers': {
+      section: 'cartoons',
+      item: 'rob-en-raf-bergbeklimmers',
+    },
+    'het-rope-proces': { section: 'cartoons', item: 'het-rope-proces' },
+    'watermark-mark': { section: 'cartoons', item: 'watermark-mark' },
+    watermark: { section: 'cartoons', item: 'watermark-mark' },
+    irv: { section: 'cartoons', item: 'watermark-mark' },
+    windy: { section: 'cartoons', item: 'watermark-mark' },
+    dei: { section: 'cartoons', item: 'watermark-mark' },
+    'the-4-elements': { section: 'cartoons', item: 'watermark-mark' },
+    'bilbo-fluffy-socks': { section: 'memes', item: 'bilbo-fluffy-socks' },
+    nomsayin: { section: 'stickers', item: 'nomsayin' },
+    'canino-camino': { section: 'stickers', item: 'canino-camino' },
+    'dancer-in-the-waterfall': {
+      section: 'stickers',
+      item: 'dancer-in-the-waterfall',
+    },
+    'preloader-malvah-studio': {
+      section: 'concepts',
+      item: 'preloader-malvah-studio',
+    },
+  }
+
+
+export type PlaceholderItem = {
+  id: string
+  title: string
+  kind: 'placeholder'
+  kicker: string
+  note: string
+}
+
+export type ConceptItem = {
+  id: string
+  title: string
+  kind: 'concept'
+  kicker: string
+  concept: 'dynamic-text' | 'reserved' | 'reference' | 'extruded-3d'
+  note: string
+  href?: string
+  hrefLabel?: string
+}
+
+export type AppOverviewItem = {
+  id: string
+  title: string
+  kind: 'apps-overview'
+  kicker: string
+}
+
+export type AppItem = {
+  id: string
+  title: string
+  kind: 'app'
+  kicker: string
+  url: string
+  image: string
+  description: string
+  tags: string[]
+}
+
+export type GalleryShot = {
+  src: string
+  alt: string
+  caption: string
+  width: number
+  height: number
+}
+
+export type WorkGroup = {
+  id: string
+  label: string
+  intro: string
+}
+
+export type WorkItem = {
+  id: string
+  title: string
+  kind: 'work'
+  kicker: string
+  note: string
+  series?: string
+  image: string
+  alt: string
+  width: number
+  height: number
+  frame?: boolean
+  wide?: boolean
+  gallery?: GalleryShot[]
+  group?: WorkGroup
+}
+
+export type MusicItem = {
+  id: string
+  title: string
+  kind: 'music'
+  kicker: string
+  note: string
+  soundcloudUrl: string
+}
+
+function musicItemFromEntry(entry: SoundCloudEntry): MusicItem {
+  return {
+    id: entry.id,
+    title: entry.title,
+    kind: 'music',
+    kicker: entry.kicker,
+    note: entry.note,
+    soundcloudUrl: entry.url,
+  }
+}
+
+export type CatalogItem =
+  | PlaceholderItem
+  | ConceptItem
+  | AppOverviewItem
+  | AppItem
+  | WorkItem
+  | MusicItem
+
+export type Section = {
+  id: SectionId
+  label: string
+  indexLabel: string
+  deck: string
+  items: CatalogItem[]
+}
+
+const forthcoming = (
+  id: string,
+  title: string,
+  kicker: string,
+  note: string,
+): PlaceholderItem => ({
+  id,
+  title,
+  kind: 'placeholder',
+  kicker,
+  note,
+})
+
+export const SECTIONS: Section[] = [
+  {
+    id: 'music',
+    label: 'music',
+    indexLabel: 'Music',
+    deck: "Stingin' Roger on SoundCloud — mixes, shanties, and field recordings.",
+    items: SOUNDCLOUD_ENTRIES.map(musicItemFromEntry),
+  },
+  {
+    id: 'cartoons',
+    label: 'cartoons',
+    indexLabel: 'Cartoons',
+    deck: 'Panels, captains, and browser gags. Ink still wet in the data file.',
+    items: [
+      {
+        id: 'rob-en-raf-bergbeklimmers',
+        title: 'ROB & RAF — De Beste Bergbeklimmers van heel België',
+        kind: 'work',
+        kicker: '4-panel comic',
+        note: '4-panel comic · Bad Kingdom Indigo Ink · Flemish',
+        image: '/assets/rob-en-raf-modern-frituur-brak.jpg',
+        alt: 'ROB & RAF — De Beste Bergbeklimmers van heel België, four-panel comic with modern climbing gear and FRITUUR BRAK',
+        width: 2400,
+        height: 1824,
+        frame: false,
+      },
+      {
+        id: 'het-rope-proces',
+        title: 'K, nope / Het Rope-proces',
+        kind: 'work',
+        kicker: 'Babel & Beeld',
+        series: 'Babel & Beeld',
+        note: '3-panel risograph zine · Babel & Beeld · Flemish',
+        image: '/assets/rope-proces-3panel-riso.jpg',
+        alt: 'K, nope / Het Rope-proces, three-panel risograph comic by Babel & Beeld',
+        width: 2820,
+        height: 972,
+        frame: false,
+        wide: true,
+      },
+      {
+        id: 'cafe-14',
+        title: 'Café 14',
+        kind: 'work',
+        kicker: 'Wide scene',
+        note: 'A 16:9 Flemish tavern tapestry in Bad Kingdom indigo. Café 14 is Louis XIV behind the bar; King Louie orders a pint. Two inks: indigo on off-white, forest green only on the Green Gang.',
+        image: '/assets/cafe-14.jpg',
+        alt: 'Café 14, a crowded indigo tavern with monkeys, a yeti, an ape at the bar, and a golden-hour banner',
+        width: 1280,
+        height: 720,
+        frame: false,
+        wide: true,
+        gallery: [
+          {
+            src: '/assets/cafe-14/01-portrait-closeup.jpg',
+            alt: 'Café 14 pass 01, portrait close-up',
+            caption: '01 — portrait',
+            width: 864,
+            height: 1152,
+          },
+          {
+            src: '/assets/cafe-14/02-tapestry-neon-green.jpg',
+            alt: 'Café 14 pass 02, neon green tapestry',
+            caption: '02 — neon green',
+            width: 1280,
+            height: 720,
+          },
+          {
+            src: '/assets/cafe-14/03-tapestry-muted-green.jpg',
+            alt: 'Café 14 pass 03, muted green before the lock',
+            caption: '03 — muted green',
+            width: 1280,
+            height: 720,
+          },
+          {
+            src: '/assets/cafe-14/03b-green-lock-sausage.jpg',
+            alt: 'Café 14 pass 03b, green lock and sausage',
+            caption: '03b — sausage',
+            width: 1280,
+            height: 720,
+          },
+          {
+            src: '/assets/cafe-14/04-ra-midground-and-bread.jpg',
+            alt: 'Café 14 pass 04, Ra in the midground and bread',
+            caption: '04 — Ra, bread',
+            width: 1280,
+            height: 720,
+          },
+          {
+            src: '/assets/cafe-14/05-villalobos-huichilobos-ra-above.jpg',
+            alt: 'Café 14 pass 05, Villalobos and Ra above the sign',
+            caption: '05 — Villalobos',
+            width: 1280,
+            height: 720,
+          },
+        ],
+      },
+      {
+        id: 'de-onzekeringskastjes',
+        title: 'DE (ON)ZEKERINGSKASTJES',
+        kind: 'work',
+        kicker: '6-panel comic',
+        note: 'A 2×3 risograph zine in Flemish. Two buff breaker cabinets in lightning-bolt sunglasses walk into Praatgroep De Twijfelkontjes, then meet the cacti. Navy, coral, and ochre on cream paper.',
+        image: '/assets/onzekeringskastjes-6panel.jpg',
+        alt: 'DE (ON)ZEKERINGSKASTJES, six-panel Flemish risograph zine of fuse-box characters at a twijfelkontjes group',
+        width: 2400,
+        height: 2712,
+        frame: false,
+      },
+      {
+        id: 'watermark-mark',
+        title: 'The 4 elements',
+        kind: 'work',
+        kicker: 'Stamps',
+        note: 'Four circular risograph-and-ink stamps, one element each. Square, cream paper, a double ring on the full figure. Mark melts into a puddle. Irv stands as a mound of soil. Windy opens her arms into cloud. DEI stands in a pool of flame, deadpan, with DEI in capitals.',
+        image: '/assets/stamps/watermark-full.jpg',
+        alt: 'The 4 elements stamp series: water, earth, air, fire',
+        width: 1024,
+        height: 1024,
+        frame: false,
+        gallery: [
+          {
+            src: '/assets/stamps/watermark-full.jpg',
+            alt: 'Watermark (Mark), circular stamp of a man made of water melting into a puddle',
+            caption: 'Water: Mark',
+            width: 1024,
+            height: 1024,
+          },
+          {
+            src: '/assets/stamps/irv-full.jpg',
+            alt: 'Irv, circular earth stamp of a man made of soil and pebbles',
+            caption: 'Earth: Irv',
+            width: 1024,
+            height: 1024,
+          },
+          {
+            src: '/assets/stamps/windy-full.jpg',
+            alt: 'Windy, circular air stamp of a girl made of wind and cloud',
+            caption: 'Air: Windy',
+            width: 1024,
+            height: 1024,
+          },
+          {
+            src: '/assets/stamps/dei-full.jpg',
+            alt: 'DEI, circular fire stamp of a man made of flame',
+            caption: 'Fire: DEI',
+            width: 1024,
+            height: 1024,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'memes',
+    label: 'memes',
+    indexLabel: 'Memes',
+    deck: 'Formats worth stealing. Internal jokes of a privateer studio.',
+    items: [
+      {
+        id: 'bilbo-fluffy-socks',
+        title: 'after all… why not? (fluffy socks edition)',
+        kind: 'work',
+        kicker: 'Meme',
+        note: 'me looking at my socks after a long day: After all… why not? Why shouldn\'t I nunchuck with them?',
+        image: '/assets/bilbo-nunchuck-with-fluffy-socks.jpg',
+        alt: 'Bilbo holding patterned socks: After all… why not? Why shouldn\'t I nunchuck with them?',
+        width: 1024,
+        height: 1138,
+        frame: false,
+      },
+    ],
+  },
+  {
+    id: 'portraits',
+    label: 'portraits',
+    indexLabel: 'portraits',
+    deck: 'Faces in lantern light. Studies waiting for a sitter, a lens, or a line.',
+    items: [
+      {
+        id: 'el-banyo-es-guytarded',
+        title: 'el banyo es GUYTARDED',
+        kind: 'work',
+        kicker: 'Risograph · Babel & Beeld',
+        series: 'Babel & Beeld',
+        note: 'A 3:4 Babel & Beeld risograph poster. A deadpan mariachi band on a bathroom-tile desert; the fourth sits on the toilet, still scratching. Two finals: BIA cap and no-hat.',
+        image: '/assets/el-banyo-es-guytarded.jpg',
+        alt: 'el banyo es GUYTARDED, poster of a mariachi band on a checkerboard floor under a desert sun',
+        width: 864,
+        height: 1152,
+        frame: false,
+        gallery: [
+          {
+            src: '/assets/el-banyo/bia-cap.jpg',
+            alt: 'el banyo es GUYTARDED, keeper with BIA cap on the burro',
+            caption: 'BIA cap',
+            width: 864,
+            height: 1152,
+          },
+          {
+            src: '/assets/el-banyo/no-hat.jpg',
+            alt: 'el banyo es GUYTARDED, alternate with the burro bare-headed',
+            caption: 'No hat',
+            width: 864,
+            height: 1152,
+          },
+        ],
+      },
+      {
+        id: 'the-waves',
+        title: 'The Waves',
+        kind: 'work',
+        kicker: 'Risograph · Babel & Beeld',
+        series: 'Babel & Beeld',
+        note: 'A 3:4 Babel & Beeld risograph poster. The waves are three women; a man on the beach says it is kind of a beach, you sea. Deep navy, coral, and ochre on cream paper.',
+        image: '/assets/the-waves.jpg',
+        alt: 'The Waves, poster of three wave-women rising from a rust-and-navy sea while a man in a coat walks the beach',
+        width: 864,
+        height: 1152,
+        frame: false,
+      },
+      forthcoming(
+        'trench-sers',
+        'trench sers',
+        'forthcoming',
+        'A reserved plate. Add the work in the catalog when it is ready.',
+      ),
+      forthcoming(
+        'lantern-light',
+        'Study in lantern light',
+        'forthcoming',
+        'A portrait slot. When the picture exists, replace this note with the image and a one-line caption.',
+      ),
+      forthcoming(
+        'three-quarter',
+        'Three-quarter, unnamed',
+        'forthcoming',
+        'Unnamed on purpose. Give it a sitter when you have one.',
+      ),
+      forthcoming(
+        'self-after-hours',
+        'Self, after hours',
+        'forthcoming',
+        'A reserved plate for a self-portrait that has not yet been taken.',
+      ),
+    ],
+  },
+  {
+    id: 'stickers',
+    label: 'stickers',
+    indexLabel: 'Stickers',
+    deck: 'Peelable packs and drops. The sheet is waiting.',
+    items: [
+      forthcoming(
+        'pack-01',
+        'Pack 01',
+        '01 — open berth',
+        'A sticker drop. Peel a pack onto this sheet when it exists.',
+      ),
+      forthcoming(
+        'pack-02',
+        'Pack 02',
+        '02 — forthcoming',
+        'Second berth. Same paper, no frame — drop the pack when it is ready.',
+      ),
+      forthcoming(
+        'pack-03',
+        'Pack 03',
+        '03 — forthcoming',
+        'Third berth. The index will hold the sheet until the stickers board.',
+      ),
+      {
+        id: 'rob-en-raf-sticker',
+        title: 'ROB & RAF',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut transparent sticker of ROB & RAF.',
+        image: '/assets/rob-en-raf-sticker.png',
+        alt: 'ROB & RAF die-cut sticker',
+        width: 800,
+        height: 424,
+        frame: false,
+      },
+      {
+        id: 'get-in-loser-rave',
+        title: 'get in loser',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: "Indigo glitter die-cut sticker: get in loser we're going to a rave.",
+        image: '/assets/get-in-loser-rave.png',
+        alt: "get in loser we're going to a rave, indigo glitter die-cut sticker",
+        width: 800,
+        height: 450,
+        frame: false,
+      },
+      {
+        id: 'sky-rider',
+        title: 'sky rider',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Indigo ink die-cut sticker: a kid riding a giant moth-owl through clouds.',
+        image: '/assets/sky-rider.png',
+        alt: 'sky rider, indigo ink die-cut sticker of a kid riding a giant moth-owl through clouds',
+        width: 650,
+        height: 592,
+        frame: false,
+      },
+      {
+        id: 'listening-freq',
+        title: 'listening freq / growing hertz',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Two die-cut stickers: indigo square with sine wave and spectrum bars; off-white sticker with a waveform-leaf sprout.',
+        image: '/assets/listening-freq.png',
+        alt: 'listening freq, indigo square sticker with sine wave and spectrum bars',
+        width: 750,
+        height: 742,
+        frame: false,
+        gallery: [
+          {
+            src: '/assets/listening-freq.png',
+            alt: 'listening freq, indigo square sticker with sine wave and spectrum bars',
+            caption: 'listening freq',
+            width: 907,
+            height: 898,
+          },
+          {
+            src: '/assets/growing-hertz.png',
+            alt: 'growing hertz, off-white sticker with a waveform-leaf sprout',
+            caption: 'growing hertz',
+            width: 845,
+            height: 846,
+          },
+        ],
+      },
+      {
+        id: 'ourcelia',
+        title: 'mycelia? ourcelia!',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: mycelia? ourcelia!',
+        image: '/assets/ourcelia.png',
+        alt: 'mycelia? ourcelia! die-cut sticker',
+        width: 672,
+        height: 700,
+        frame: false,
+      },
+      {
+        id: 'lonely-hunter',
+        title: 'lonely hunter',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: lonely hunter.',
+        image: '/assets/lonely-hunter.png',
+        alt: 'lonely hunter die-cut sticker',
+        width: 593,
+        height: 700,
+        frame: false,
+      },
+      {
+        id: 'what-the-fractal',
+        title: 'what the fractal',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: what the fractal.',
+        image: '/assets/what-the-fractal.png',
+        alt: 'what the fractal die-cut sticker',
+        width: 1000,
+        height: 665,
+        frame: false,
+      },
+      {
+        id: 'beesnees',
+        title: "music, it's the beesnees",
+        kind: 'work',
+        kicker: 'Sticker',
+        note: "Die-cut sticker: music, it's the beesnees.",
+        image: '/assets/beesnees.png',
+        alt: "music, it's the beesnees die-cut sticker",
+        width: 592,
+        height: 800,
+        frame: false,
+      },
+      {
+        id: 'hidden-truth',
+        title: 'the ultimate hidden truth',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: the ultimate hidden truth.',
+        image: '/assets/hidden-truth.png',
+        alt: 'the ultimate hidden truth die-cut sticker',
+        width: 1000,
+        height: 718,
+        frame: false,
+      },
+      {
+        id: 'psy-frog',
+        title: 'psy frog',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: psy frog.',
+        image: '/assets/psy-frog.png',
+        alt: 'psy frog die-cut sticker',
+        width: 700,
+        height: 601,
+        frame: false,
+      },
+      {
+        id: 'holy-cheezus',
+        title: 'good lard, heavenly grease & holy cheezus',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: good lard, heavenly grease & holy cheezus.',
+        image: '/assets/holy-cheezus.png',
+        alt: 'good lard, heavenly grease & holy cheezus die-cut sticker',
+        width: 900,
+        height: 480,
+        frame: false,
+      },
+      {
+        id: 'mr-fries',
+        title: 'mr fries',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: mr fries.',
+        image: '/assets/mr-fries.png',
+        alt: 'mr fries die-cut sticker',
+        width: 692,
+        height: 1000,
+        frame: false,
+      },
+      {
+        id: 'discotheque',
+        title: 'no crying at the discotheque',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: no crying at the discotheque.',
+        image: '/assets/discotheque.png',
+        alt: 'no crying at the discotheque die-cut sticker',
+        width: 1000,
+        height: 719,
+        frame: false,
+      },
+      {
+        id: 'long-train',
+        title: "long train runnin'",
+        kind: 'work',
+        kicker: 'Sticker',
+        note: "Die-cut sticker: long train runnin'.",
+        image: '/assets/long-train.png',
+        alt: "long train runnin' die-cut sticker",
+        width: 1000,
+        height: 824,
+        frame: false,
+      },
+      {
+        id: 'wasnt-me',
+        title: 'it wasnt me',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: it wasnt me.',
+        image: '/assets/wasnt-me.png',
+        alt: 'it wasnt me die-cut sticker',
+        width: 831,
+        height: 900,
+        frame: false,
+      },
+      {
+        id: 'kofi',
+        title: 'kofi watering the flowers',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: kofi watering the flowers.',
+        image: '/assets/kofi.png',
+        alt: 'kofi watering the flowers die-cut sticker',
+        width: 574,
+        height: 650,
+        frame: false,
+      },
+      {
+        id: 'atcq',
+        title: 'a tribe called quest',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: a tribe called quest.',
+        image: '/assets/atcq.png',
+        alt: 'a tribe called quest die-cut sticker',
+        width: 1000,
+        height: 979,
+        frame: false,
+      },
+      {
+        id: 'bionic-dub',
+        title: 'bionic dub',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut sticker: bionic dub.',
+        image: '/assets/bionic-dub.png',
+        alt: 'bionic dub die-cut sticker',
+        width: 1000,
+        height: 1000,
+        frame: false,
+      },
+      {
+        id: 'nomsayin',
+        title: 'nomsayin',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'A still from a GIF. Two people at a car door. NOMSAYINNNN.',
+        image: '/assets/nomsayin.png',
+        alt: 'Two people at a car door, caption NOMSAYINNNN',
+        width: 569,
+        height: 429,
+        frame: false,
+      },
+      forthcoming(
+        'canino-camino',
+        'canino camino',
+        'IT marks the spot',
+        'A sticker for the camper van and for the dog — hond / Honda. IT marks the spot.',
+      ),
+      forthcoming(
+        'dancer-in-the-waterfall',
+        'dancer in the waterfall',
+        'forthcoming',
+        'A sticker berth. Drop the dancer when the sheet is ready.',
+      ),
+    ],
+  },
+  {
+    id: '3apps',
+    label: '3apps',
+    indexLabel: '3apps',
+    deck: 'Small, self-made web apps by Tom. Free, no sign-up — they run right in your browser.',
+    items: [
+      {
+        id: 'all',
+        title: 'All 3apps',
+        kind: 'apps-overview',
+        kicker: 'Overview',
+      },
+      {
+        id: '3sticker',
+        title: '3sticker',
+        kind: 'app',
+        kicker: 'Stickers',
+        url: 'https://topaxx.github.io/3apps/3sticker/',
+        image: '/assets/3sticker.webp',
+        description:
+          'Turn any image or GIF frame into a sticker: AI finds the person, objects, text and background so you can pick what to keep, then cartoonify, upscale and add a sticker border. Runs on your device — nothing is uploaded.',
+        tags: [
+          'Background removal',
+          'Pick person / text / background',
+          'Click to add or remove',
+          'Cartoon / comic / pop art / sketch',
+          'AI upscale 2× / 4×',
+          'Sticker border & shadow',
+          'Transparent PNG',
+        ],
+      },
+      {
+        id: '3notion',
+        title: '3notion',
+        kind: 'app',
+        kicker: 'Notes',
+        url: 'https://topaxx.github.io/3apps/3notion/',
+        image: '/assets/3notion.webp',
+        description:
+          'A free, offline-friendly Notion-like notes app that runs in your browser. Notes are stored locally in your own browser — nothing is uploaded.',
+        tags: [
+          'Categories sidebar',
+          'Rich text',
+          'Collapsible headings',
+          'Tables',
+          'Images',
+          'Drag to reorder',
+          'Undo/redo',
+          'Export/import backups',
+        ],
+      },
+      {
+        id: '3zipper',
+        title: '3zipper',
+        kind: 'app',
+        kicker: 'Archives',
+        url: 'https://topaxx.github.io/3apps/3zipper/',
+        image: '/assets/3zipper.webp',
+        description:
+          'A WinRAR-like extractor in your browser: open ZIP, RAR, 7z and TAR archives, pick files and extract them to a folder — nothing is uploaded.',
+        tags: [
+          'ZIP / RAR / 7z / TAR',
+          'File tree with sizes',
+          'Extract to folder',
+          'Download as ZIP',
+          'Password ZIP',
+          'Offline WASM',
+        ],
+      },
+      {
+        id: '3pdf',
+        title: '3pdf',
+        kind: 'app',
+        kicker: 'Documents',
+        url: 'https://topaxx.github.io/3apps/3pdf/',
+        image: '/assets/3pdf.webp',
+        description:
+          'Sign PDFs with your own signature image, fill in forms, and turn JPG, PNG or WebP images into a PDF — place and resize signatures on any page, then download. Nothing is uploaded.',
+        tags: [
+          'Signature images',
+          'Auto transparent background',
+          'Saved signatures',
+          'Fill in forms',
+          'Image → PDF',
+          'Reorder/delete/merge pages',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'concepts',
+    label: '314R8ED ideas',
+    indexLabel: '314R8ED ideas',
+    deck: 'A dock of stolen, reworked, and remixed web ideas. Concept 01 is live. Two berths are empty on purpose.',
+    items: [
+      {
+        id: 'dynamic-text',
+        title: 'Dynamic text wrapping',
+        kind: 'concept',
+        kicker: '01 — live',
+        concept: 'dynamic-text',
+        note: 'After Turner Motion. Invisible circular colliders. Justified IBM Plex Mono. 60fps.',
+      },
+      {
+        id: 'concept-02',
+        title: 'Concept 02',
+        kind: 'concept',
+        kicker: '02 — reserved berth',
+        concept: 'reserved',
+        note: 'An empty idea slot. When the next experiment is stolen, reworked, or remixed, replace this reserved berth in the catalog.',
+      },
+      {
+        id: 'concept-03',
+        title: 'Concept 03',
+        kind: 'concept',
+        kicker: '03 — reserved berth',
+        concept: 'reserved',
+        note: 'A second empty idea slot. Add the component next to Concept 01 and point this entry at it.',
+      },
+      {
+        id: 'preloader-malvah-studio',
+        title: '3D extruded text',
+        kind: 'concept',
+        kicker: '04 — live',
+        concept: 'extruded-3d',
+        note: 'Static 3D extruded text, after Malvah Studio on Awwwards. Large monochrome letterforms in CSS perspective with depth-of-field blur, film grain, and soft glow.',
+        href: 'https://www.awwwards.com/inspiration/preloader-malvah-studio',
+        hrefLabel: 'Original on Awwwards ↗',
+      },
+    ],
+  },
+]
+
+export const DEFAULT_SECTION_ID: SectionId = 'concepts'
+export const DEFAULT_ITEM_ID = 'dynamic-text'
+
+export function getSection(id: string | undefined): Section {
+  return SECTIONS.find((section) => section.id === id) ?? SECTIONS[SECTIONS.length - 1]
+}
+
+export function getItem(section: Section, itemId: string | undefined): CatalogItem {
+  return section.items.find((item) => item.id === itemId) ?? section.items[0]
+}
+
+export function appsIn(section: Section): AppItem[] {
+  return section.items.filter((item): item is AppItem => item.kind === 'app')
+}
