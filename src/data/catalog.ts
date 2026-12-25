@@ -207,7 +207,7 @@ const forthcoming = (
 export const SECTIONS: Section[] = [
   {
     id: 'concepts',
-    label: '314R8ED ideas',
+    label: 'ideas',
     indexLabel: '314R8ED ideas',
     deck: 'A dock of stolen, reworked, and remixed web ideas. Concept 01 is live. Two berths are empty on purpose.',
     items: [
