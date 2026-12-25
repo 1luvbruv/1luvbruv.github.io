@@ -15,31 +15,31 @@ type RowConfig = {
   opacity: number
 }
 
-const TOKEN_VARIANTS = ['xd', 'Xd', 'xD']
+const TOKEN_VARIANTS = ['xD', 'Xd']
 
 function generateRow(index: number): RowConfig {
   const direction = index % 2 === 0 ? 'left' : 'right'
-  const baseSpeed = 20 + (index % 5) * 8
-  const speed = baseSpeed + Math.sin(index * 1.3) * 10
+  const baseSpeed = 18 + (index % 7) * 6
+  const speed = baseSpeed + Math.sin(index * 1.7) * 8
 
-  const sizes = [14, 16, 18, 20, 24, 28, 32]
+  const sizes = [12, 14, 15, 16, 18, 20, 22, 24, 26, 28]
   const size = sizes[index % sizes.length]
 
-  const weights = [400, 500, 500, 600, 600, 700]
+  const weights = [400, 500, 500, 600, 600, 700, 700]
   const weight = weights[index % weights.length]
 
-  const opacities = [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 1]
+  const opacities = [0.45, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 1]
   const opacity = opacities[index % opacities.length]
 
-  const tokenCount = 40 + (index % 3) * 10
+  const tokenCount = 50 + (index % 4) * 8
   const tokens: string[] = []
 
   const patterns = [
     () => TOKEN_VARIANTS[0],
     () => TOKEN_VARIANTS[1],
-    () => TOKEN_VARIANTS[2],
-    () => TOKEN_VARIANTS[index % 3],
-    () => TOKEN_VARIANTS[Math.floor(Math.random() * 3)],
+    () => TOKEN_VARIANTS[index % 2],
+    () => TOKEN_VARIANTS[(index + 1) % 2],
+    () => TOKEN_VARIANTS[Math.floor(Math.random() * 2)],
   ]
   const patternFn = patterns[index % patterns.length]
 
@@ -50,7 +50,7 @@ function generateRow(index: number): RowConfig {
   return { tokens, direction, speed, size, weight, opacity }
 }
 
-const ROWS: RowConfig[] = Array.from({ length: 11 }, (_, i) => generateRow(i))
+const ROWS: RowConfig[] = Array.from({ length: 19 }, (_, i) => generateRow(i))
 
 export function XdScrollStage({ itemIndex, itemCount }: XdScrollStageProps) {
   const [paused, setPaused] = useState(false)
@@ -70,7 +70,7 @@ export function XdScrollStage({ itemIndex, itemCount }: XdScrollStageProps) {
           <IndexMark n={itemIndex} of={itemCount} className="sheet-index" />
         </div>
         <p className="folio-kicker">04 — live</p>
-        <h1 className="folio-title">xd drift</h1>
+        <h1 className="folio-title">xD drift</h1>
       </div>
 
       <div className="xd-canvas">

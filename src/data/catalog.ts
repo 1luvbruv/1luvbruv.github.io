@@ -239,11 +239,11 @@ export const SECTIONS: Section[] = [
       },
       {
         id: 'xd-scroll',
-        title: 'xd drift',
+        title: 'xD drift',
         kind: 'concept',
         kicker: '04 — live',
         concept: 'xd-scroll',
-        note: 'Kinetic typography with rows of xd, Xd, and xD scrolling at varied speeds, sizes, and opacities. Seamless infinite marquee animation.',
+        note: 'Kinetic typography with dense rows of xD and Xd scrolling at varied speeds, sizes, and opacities. Seamless infinite marquee animation.',
       },
     ],
   },
