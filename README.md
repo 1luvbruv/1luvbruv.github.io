@@ -1,6 +1,6 @@
 # Rrrtfolio (314R8ED)
 
-A pirate-spirited interactive artsy portfolio and creative web experiments playground for stealing, reworking, and remixing cool web ideas.
+A pirate-spirited interactive artsy portfolio and creative web experiments playground for stealing, reworking, and remixing cool art ideas.
 
 ## Add a work, idea, or concept
 
