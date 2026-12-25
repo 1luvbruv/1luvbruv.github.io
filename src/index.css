@@ -2288,3 +2288,155 @@ html[data-theme='dark'] {
     font-size: 14px;
   }
 }
+
+/* =========================================
+   xd drift - Kinetic Typography
+   ========================================= */
+
+.xd-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.xd-header {
+  flex: 0 0 auto;
+  padding: 32px 32px 16px;
+}
+
+.xd-header .folio-title {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.1;
+}
+
+.xd-header .folio-kicker {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.xd-canvas {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  padding: 16px 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 3%,
+    black 97%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 3%,
+    black 97%,
+    transparent 100%
+  );
+}
+
+.xd-row {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-style: normal;
+  color: var(--fg);
+  animation: xd-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+@keyframes xd-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.xd-track {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.xd-token {
+  padding: 0 0.5em;
+  flex-shrink: 0;
+}
+
+.xd-controls {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 32px 32px;
+  flex-wrap: wrap;
+}
+
+.xd-ctrl-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--faint);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.xd-ctrl-btn:hover {
+  color: var(--fg);
+  border-color: var(--muted);
+}
+
+.xd-ctrl-btn.is-active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.xd-speed-group {
+  display: flex;
+  gap: 4px;
+}
+
+.xd-speed-btn {
+  padding: 6px 10px;
+}
+
+@media (max-width: 600px) {
+  .xd-header {
+    padding: 24px 18px 12px;
+  }
+
+  .xd-controls {
+    padding: 12px 18px 24px;
+    gap: 6px;
+  }
+
+  .xd-ctrl-btn {
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  .xd-speed-btn {
+    padding: 5px 8px;
+  }
+}

@@ -100,7 +100,7 @@ export type ConceptItem = {
   title: string
   kind: 'concept'
   kicker: string
-  concept: 'dynamic-text' | 'reserved' | 'reference' | 'extruded-3d' | 'ascii-art'
+  concept: 'dynamic-text' | 'reserved' | 'reference' | 'extruded-3d' | 'ascii-art' | 'xd-scroll'
   note: string
   href?: string
   hrefLabel?: string
@@ -236,6 +236,14 @@ export const SECTIONS: Section[] = [
         kicker: '03 — live',
         concept: 'ascii-art',
         note: 'Interactive ASCII art generator with 8 crisp styles. Pure TypeScript, no external fonts or network calls. Supports letters, digits, and punctuation with live preview.',
+      },
+      {
+        id: 'xd-scroll',
+        title: 'xd drift',
+        kind: 'concept',
+        kicker: '04 — live',
+        concept: 'xd-scroll',
+        note: 'Kinetic typography with rows of xd, Xd, and xD scrolling at varied speeds, sizes, and opacities. Seamless infinite marquee animation.',
       },
     ],
   },

@@ -11,6 +11,7 @@ import { useRoute } from './hooks/useRoute.ts'
 import { AppsView } from './views/AppsView.tsx'
 import { AsciiArtStage } from './views/AsciiArtStage.tsx'
 import { DynamicTextStage } from './views/DynamicTextStage.tsx'
+import { XdScrollStage } from './views/XdScrollStage.tsx'
 import { PlaceholderStage } from './views/PlaceholderStage.tsx'
 import { MusicView } from './views/MusicView.tsx'
 import { StickersView } from './views/StickersView.tsx'
@@ -78,6 +79,11 @@ export default function App() {
             />
           ) : item.kind === 'concept' && item.concept === 'ascii-art' ? (
             <AsciiArtStage
+              itemIndex={itemIndex}
+              itemCount={section.items.length}
+            />
+          ) : item.kind === 'concept' && item.concept === 'xd-scroll' ? (
+            <XdScrollStage
               itemIndex={itemIndex}
               itemCount={section.items.length}
             />
