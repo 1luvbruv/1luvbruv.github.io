@@ -151,11 +151,14 @@ export function SoundCloudPlayerProvider({ children }: { children: ReactNode }) 
 
   const play = useCallback(() => {
     const widget = widgetRef.current
-    if (!widget || !ready) {
+    if (!widget) {
       pendingPlay.current = true
       return
     }
     widget.play()
+    if (!ready) {
+      pendingPlay.current = true
+    }
   }, [ready])
 
   const pause = useCallback(() => {
@@ -188,6 +191,7 @@ export function SoundCloudPlayerProvider({ children }: { children: ReactNode }) 
     if (url === activeUrl) return
     const widget = widgetRef.current
     if (widget && 'load' in widget) {
+      setReady(false)
       setActiveUrl(url)
       const entry = SOUNDCLOUD_ENTRIES.find((e) => e.url === url)
       if (entry) setSetName(entry.title)
