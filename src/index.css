@@ -2324,9 +2324,9 @@ html[data-theme='dark'] {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 0;
   overflow: hidden;
-  padding: 16px 0;
+  padding: 8px 0;
   mask-image: linear-gradient(
     to right,
     transparent 0%,
@@ -2348,6 +2348,7 @@ html[data-theme='dark'] {
   white-space: nowrap;
   font-family: var(--mono);
   font-style: normal;
+  line-height: 0.95;
   color: var(--fg);
   animation: xd-scroll 30s linear infinite;
   will-change: transform;
