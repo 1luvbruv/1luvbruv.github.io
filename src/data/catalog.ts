@@ -859,8 +859,8 @@ export const SECTIONS: Section[] = [
         note: 'Die-cut transparent sticker: Peace among worlds.',
         image: '/assets/peace-among-worlds.png',
         alt: 'Peace Among Worlds die-cut sticker',
-        width: 831,
-        height: 955,
+        width: 858,
+        height: 958,
         frame: false,
       },
       forthcoming(
