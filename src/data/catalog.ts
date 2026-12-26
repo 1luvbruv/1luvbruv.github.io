@@ -101,7 +101,7 @@ export type ConceptItem = {
   title: string
   kind: 'concept'
   kicker: string
-  concept: 'dynamic-text' | 'reserved' | 'reference' | 'extruded-3d' | 'ascii-art' | 'xd-scroll'
+  concept: 'dynamic-text' | 'reserved' | 'reference' | 'extruded-3d' | 'ascii-art' | 'xd-scroll' | 'bu-zit-dae'
   note: string
   href?: string
   hrefLabel?: string
@@ -245,6 +245,14 @@ export const SECTIONS: Section[] = [
         kicker: '04 — live',
         concept: 'xd-scroll',
         note: 'Kinetic typography with dense rows of xD and Xd scrolling at varied speeds, sizes, and opacities. Seamless infinite marquee animation.',
+      },
+      {
+        id: 'bu-zit-dae',
+        title: 'Bu zit dae?',
+        kind: 'concept',
+        kicker: '05 — POC',
+        concept: 'bu-zit-dae',
+        note: 'Kenst dich m vinde? — Wheres Waldo-style Limburg search-and-find book (2 POC pages).',
       },
     ],
   },

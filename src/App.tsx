@@ -10,6 +10,7 @@ import { SECTIONS, getItem, getSection } from './data/catalog.ts'
 import { useRoute } from './hooks/useRoute.ts'
 import { AppsView } from './views/AppsView.tsx'
 import { AsciiArtStage } from './views/AsciiArtStage.tsx'
+import { BuZitDaeStage } from './views/BuZitDaeStage.tsx'
 import { DynamicTextStage } from './views/DynamicTextStage.tsx'
 import { XdScrollStage } from './views/XdScrollStage.tsx'
 import { PlaceholderStage } from './views/PlaceholderStage.tsx'
@@ -84,6 +85,11 @@ export default function App() {
             />
           ) : item.kind === 'concept' && item.concept === 'xd-scroll' ? (
             <XdScrollStage
+              itemIndex={itemIndex}
+              itemCount={section.items.length}
+            />
+          ) : item.kind === 'concept' && item.concept === 'bu-zit-dae' ? (
+            <BuZitDaeStage
               itemIndex={itemIndex}
               itemCount={section.items.length}
             />

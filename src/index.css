@@ -1629,6 +1629,73 @@ html[data-theme='dark'] .app-hero {
   background: transparent;
 }
 
+.bu-zit-dae-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 24px 0;
+}
+
+.bu-zit-dae-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bu-zit-dae-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+
+.bu-zit-dae-frame {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.bu-zit-dae-frame:focus,
+.bu-zit-dae-frame:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.bu-zit-dae-frame picture {
+  display: block;
+  max-width: 100%;
+}
+
+.bu-zit-dae-frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - var(--nav-h) - var(--player-h) - var(--stamp-band) - 320px);
+  object-fit: contain;
+  margin-inline: auto;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.bu-zit-dae-page .folio-original {
+  margin: 4px 0 0;
+}
+
 .tag-list {
   list-style: none;
   margin: 0;

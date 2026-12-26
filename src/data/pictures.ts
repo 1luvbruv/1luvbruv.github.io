@@ -585,6 +585,32 @@ export const PICTURES: Record<string, PictureSet> = {
     webp: "/assets/opt/peace-among-worlds-w858.webp 858w",
     fallback: "/assets/opt/peace-among-worlds-w858.webp",
   },
+  "/assets/bu-zit-dae-page1-legendes.jpg": {
+    original: "/assets/bu-zit-dae-page1-legendes.jpg",
+    width: 1500,
+    height: 2520,
+    displayWidth: 1500,
+    displayHeight: 2520,
+    thumb: "/assets/opt/bu-zit-dae-page1-legendes-thumb.webp",
+    thumbWidth: 400,
+    thumbHeight: 672,
+    avif: "/assets/opt/bu-zit-dae-page1-legendes-w640.webp 640w, /assets/opt/bu-zit-dae-page1-legendes-w960.webp 960w, /assets/opt/bu-zit-dae-page1-legendes-w1280.webp 1280w, /assets/opt/bu-zit-dae-page1-legendes-w1500.webp 1500w",
+    webp: "/assets/opt/bu-zit-dae-page1-legendes-w640.webp 640w, /assets/opt/bu-zit-dae-page1-legendes-w960.webp 960w, /assets/opt/bu-zit-dae-page1-legendes-w1280.webp 1280w, /assets/opt/bu-zit-dae-page1-legendes-w1500.webp 1500w",
+    fallback: "/assets/opt/bu-zit-dae-page1-legendes-w1500.webp",
+  },
+  "/assets/bu-zit-dae-page2-marktplein.jpg": {
+    original: "/assets/bu-zit-dae-page2-marktplein.jpg",
+    width: 3840,
+    height: 2160,
+    displayWidth: 3840,
+    displayHeight: 2160,
+    thumb: "/assets/opt/bu-zit-dae-page2-marktplein-thumb.webp",
+    thumbWidth: 400,
+    thumbHeight: 225,
+    avif: "/assets/opt/bu-zit-dae-page2-marktplein-w960.webp 960w, /assets/opt/bu-zit-dae-page2-marktplein-w1920.webp 1920w, /assets/opt/bu-zit-dae-page2-marktplein-w2560.webp 2560w, /assets/opt/bu-zit-dae-page2-marktplein-w3840.webp 3840w",
+    webp: "/assets/opt/bu-zit-dae-page2-marktplein-w960.webp 960w, /assets/opt/bu-zit-dae-page2-marktplein-w1920.webp 1920w, /assets/opt/bu-zit-dae-page2-marktplein-w2560.webp 2560w, /assets/opt/bu-zit-dae-page2-marktplein-w3840.webp 3840w",
+    fallback: "/assets/opt/bu-zit-dae-page2-marktplein-w3840.webp",
+  },
 }
 
 export function pictureFor(src: string): PictureSet | undefined {
