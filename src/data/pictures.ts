@@ -572,6 +572,19 @@ export const PICTURES: Record<string, PictureSet> = {
     webp: "/assets/opt/bionic-dub-w1000.webp 1000w",
     fallback: "/assets/opt/bionic-dub-w1000.webp",
   },
+  "/assets/peace-among-worlds.png": {
+    original: "/assets/peace-among-worlds.png",
+    width: 831,
+    height: 955,
+    displayWidth: 831,
+    displayHeight: 955,
+    thumb: "/assets/opt/peace-among-worlds-thumb.webp",
+    thumbWidth: 400,
+    thumbHeight: 460,
+    avif: "/assets/opt/peace-among-worlds-w831.webp 831w",
+    webp: "/assets/opt/peace-among-worlds-w831.webp 831w",
+    fallback: "/assets/opt/peace-among-worlds-w831.webp",
+  },
 }
 
 export function pictureFor(src: string): PictureSet | undefined {

@@ -75,6 +75,7 @@ export const ITEM_ALIASES: Record<string, { section: SectionId; item: string }> 
     'the-4-elements': { section: 'cartoons', item: 'watermark-mark' },
     'bilbo-fluffy-socks': { section: 'memes', item: 'bilbo-fluffy-socks' },
     nomsayin: { section: 'stickers', item: 'nomsayin' },
+    'peace-among-worlds': { section: 'stickers', item: 'peace-among-worlds' },
     'canino-camino': { section: 'stickers', item: 'canino-camino' },
     'dancer-in-the-waterfall': {
       section: 'stickers',
@@ -848,6 +849,18 @@ export const SECTIONS: Section[] = [
         alt: 'Two people at a car door, caption NOMSAYINNNN',
         width: 569,
         height: 429,
+        frame: false,
+      },
+      {
+        id: 'peace-among-worlds',
+        title: 'Peace Among Worlds',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut transparent sticker: Peace among worlds.',
+        image: '/assets/peace-among-worlds.png',
+        alt: 'Peace Among Worlds die-cut sticker',
+        width: 831,
+        height: 955,
         frame: false,
       },
       forthcoming(
