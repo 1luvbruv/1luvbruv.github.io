@@ -40,6 +40,7 @@ export default function App() {
     typeof window !== 'undefined' ? window.innerWidth < 860 : false,
   )
   const [inverted, setInverted] = useState(false)
+  const hideSide = section.id === 'stickers'
 
   useEffect(() => {
     if (!isBleed) setInverted(false)
@@ -59,17 +60,21 @@ export default function App() {
         sectionIndex={sectionIndex}
         sectionCount={SECTIONS.length}
       />
-      <div className={`workspace${collapsed ? ' is-collapsed' : ''}`}>
+      <div
+        className={`workspace${collapsed && !hideSide ? ' is-collapsed' : ''}${hideSide ? ' is-side-hidden' : ''}`}
+      >
         <RuneXd />
         <MarkStamp />
         <WhisperQuote />
-        <SideList
-          section={section}
-          itemId={item.id}
-          itemIndex={itemIndex}
-          collapsed={collapsed}
-          onToggle={() => setCollapsed((value) => !value)}
-        />
+        {hideSide ? null : (
+          <SideList
+            section={section}
+            itemId={item.id}
+            itemIndex={itemIndex}
+            collapsed={collapsed}
+            onToggle={() => setCollapsed((value) => !value)}
+          />
+        )}
         <main className="main">
           {isBleed ? (
             <DynamicTextStage
