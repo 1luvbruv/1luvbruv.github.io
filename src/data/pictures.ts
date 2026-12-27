@@ -793,6 +793,19 @@ export const PICTURES: Record<string, PictureSet> = {
     webp: "/assets/opt/de-vage-bond-w800.webp 800w, /assets/opt/de-vage-bond-w1024.webp 1024w",
     fallback: "/assets/opt/de-vage-bond-w1024.webp",
   },
+  "/assets/iggy-and-i-ride.png": {
+    original: "/assets/iggy-and-i-ride.png",
+    width: 1239,
+    height: 468,
+    displayWidth: 1239,
+    displayHeight: 468,
+    thumb: "/assets/opt/iggy-and-i-ride-thumb.webp",
+    thumbWidth: 400,
+    thumbHeight: 151,
+    avif: "/assets/opt/iggy-and-i-ride-w800.webp 800w, /assets/opt/iggy-and-i-ride-w1239.webp 1239w",
+    webp: "/assets/opt/iggy-and-i-ride-w800.webp 800w, /assets/opt/iggy-and-i-ride-w1239.webp 1239w",
+    fallback: "/assets/opt/iggy-and-i-ride-w1239.webp",
+  },
 }
 
 export function pictureFor(src: string): PictureSet | undefined {

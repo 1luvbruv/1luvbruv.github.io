@@ -225,33 +225,6 @@ export function StickersView({
       <p className="folio-meta">
         Reserved in <code>src/data/catalog.ts</code> — steal, rework, remix.
       </p>
-      <aside className="ride-strip" aria-label="Iggy rides, Laa-Laa follows">
-        <figure className="ride-iggy">
-          <img
-            src="/assets/iggy-indigo-logo.png"
-            alt="Iggy Pop"
-            width={1024}
-            height={1024}
-          />
-          <figcaption className="ride-line">
-            <span>&amp; I RIDE</span>
-            <span>&amp; I RIDE</span>
-            <span>&amp; I RIDE</span>
-          </figcaption>
-        </figure>
-        <ul className="ride-laas">
-          {Array.from({ length: 4 }, (_, index) => (
-            <li key={index}>
-              <img
-                src="/assets/laa-laa.png"
-                alt={index === 0 ? 'Laa-Laa' : ''}
-                width={388}
-                height={442}
-              />
-            </li>
-          ))}
-        </ul>
-      </aside>
       {zoomed && work
         ? createPortal(
             <div

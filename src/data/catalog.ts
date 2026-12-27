@@ -88,6 +88,7 @@ export const ITEM_ALIASES: Record<string, { section: SectionId; item: string }> 
     'sweet-cheezus-text': { section: 'stickers', item: 'sweet-cheezus-text' },
     'trinity-text': { section: 'stickers', item: 'trinity-text' },
     'de-vage-bond': { section: 'stickers', item: 'de-vage-bond' },
+    'iggy-and-i-ride': { section: 'stickers', item: 'iggy-and-i-ride' },
     'lemme-smashburger': { section: 'stickers', item: 'lemme-smashburger' },
     'lemme-smashburger-stamp': { section: 'stickers', item: 'lemme-smashburger-stamp' },
     'canino-camino': { section: 'stickers', item: 'canino-camino' },
@@ -612,6 +613,18 @@ export const SECTIONS: Section[] = [
     deck: 'Peelable packs and drops. The sheet is waiting.',
     items: [
       {
+        id: 'iggy-and-i-ride',
+        title: '& I Ride (The Passenger)',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Iggy Pop + 4 Laa-Laas',
+        image: '/assets/iggy-and-i-ride.png',
+        alt: 'Iggy Pop and four Laa-Laas die-cut sticker with & I Ride speech bubble',
+        width: 1239,
+        height: 468,
+        frame: false,
+      },
+      {
         id: 'de-vage-bond',
         title: 'De Vage Bond (Risograph Zine)',
         kind: 'work',
@@ -1126,6 +1139,7 @@ export const STICKER_PACK_MEMBERS: Record<
     'holy-cheezus',
   ],
   music: [
+    'iggy-and-i-ride',
     'bionic-dub',
     'atcq',
     'wasnt-me',
@@ -1136,6 +1150,7 @@ export const STICKER_PACK_MEMBERS: Record<
     'get-in-loser-rave',
   ],
   characters: [
+    'iggy-and-i-ride',
     'de-vage-bond',
     'piratata',
     '314rrratata',
