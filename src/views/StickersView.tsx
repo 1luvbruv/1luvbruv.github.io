@@ -29,6 +29,16 @@ function isWork(item: CatalogItem): item is WorkItem {
   return item.kind === 'work'
 }
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  const tag = target.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
+  return Boolean(
+    target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'),
+  )
+}
+
 export function StickersView({
   section,
   item,
@@ -51,8 +61,11 @@ export function StickersView({
   const workSet = work ? pictureFor(work.image) : undefined
 
   useEffect(() => {
-    setZoomed(null)
-  }, [item.id])
+    setZoomed((current) => {
+      if (!current) return null
+      return workSet ?? null
+    })
+  }, [item.id, workSet])
 
   useEffect(() => {
     setActivePack((current) => packContainingSticker(item, current, section))
@@ -68,15 +81,37 @@ export function StickersView({
   }, [item.id, activePack])
 
   useEffect(() => {
-    if (!zoomed) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setZoomed(null)
+      if (event.key === 'Escape' && zoomed) {
+        setZoomed(null)
+        return
+      }
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (isTypingTarget(event.target) || isTypingTarget(document.activeElement)) {
+        return
+      }
+      if (packItems.length === 0) return
+      const idx = packItems.findIndex((entry) => entry.id === item.id)
+      if (idx < 0) return
+      const nextIndex =
+        event.key === 'ArrowLeft'
+          ? (idx - 1 + packItems.length) % packItems.length
+          : (idx + 1) % packItems.length
+      const target = packItems[nextIndex]
+      if (!target) return
+      event.preventDefault()
+      navigate('stickers', target.id)
     }
     document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [item.id, packItems, zoomed])
+
+  useEffect(() => {
+    if (!zoomed) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      document.removeEventListener('keydown', onKey)
       document.body.style.overflow = previous
     }
   }, [zoomed])
