@@ -1,8 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { IndexMark } from '../components/IndexMark.tsx'
 import { Picture } from '../components/Picture.tsx'
-import type { CatalogItem, Section, WorkItem } from '../data/catalog.ts'
+import {
+  STICKER_PACKS,
+  packContainingSticker,
+  stickerPackItems,
+  type CatalogItem,
+  type Section,
+  type StickerPackId,
+  type WorkItem,
+} from '../data/catalog.ts'
 import { pictureFor, type PictureSet } from '../data/pictures.ts'
 import { navigate } from '../lib/route.ts'
 
@@ -24,9 +32,17 @@ function isWork(item: CatalogItem): item is WorkItem {
 export function StickersView({
   section,
   item,
-  itemIndex,
 }: StickersViewProps) {
   const [zoomed, setZoomed] = useState<PictureSet | null>(null)
+  const [activePack, setActivePack] = useState<StickerPackId>(() =>
+    item.kind === 'placeholder' ? 'forthcoming' : 'all',
+  )
+  const stripRef = useRef<HTMLDivElement>(null)
+  const packItems = stickerPackItems(section, activePack)
+  const packIndex = Math.max(
+    1,
+    packItems.findIndex((entry) => entry.id === item.id) + 1,
+  )
   const note =
     'note' in item
       ? item.note
@@ -37,6 +53,19 @@ export function StickersView({
   useEffect(() => {
     setZoomed(null)
   }, [item.id])
+
+  useEffect(() => {
+    setActivePack((current) => packContainingSticker(item, current, section))
+  }, [item, section])
+
+  useEffect(() => {
+    const active = stripRef.current?.querySelector('.is-active')
+    active?.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: 'smooth',
+    })
+  }, [item.id, activePack])
 
   useEffect(() => {
     if (!zoomed) return
@@ -52,18 +81,76 @@ export function StickersView({
     }
   }, [zoomed])
 
+  const selectPack = (pack: StickerPackId) => {
+    setActivePack(pack)
+    const nextItems = stickerPackItems(section, pack)
+    if (!nextItems.some((entry) => entry.id === item.id) && nextItems[0]) {
+      navigate('stickers', nextItems[0].id)
+    }
+  }
+
   return (
     <article className="folio is-stickers">
       <div className="sheet-head">
         <p className="folio-section">{section.indexLabel}</p>
         <IndexMark
-          n={itemIndex}
-          of={section.items.length}
+          n={packIndex}
+          of={packItems.length}
           className="sheet-index"
         />
       </div>
       <h1 className="folio-title">{PAGE_TITLE}</h1>
       <p className="folio-subhead">{PAGE_SUBHEAD}</p>
+      <nav className="sticker-packs" aria-label="Sticker packs">
+        {STICKER_PACKS.map((pack) => {
+          const active = pack.id === activePack
+          return (
+            <button
+              key={pack.id}
+              type="button"
+              className={active ? 'is-active' : undefined}
+              aria-pressed={active}
+              onClick={() => selectPack(pack.id)}
+            >
+              {pack.label}
+            </button>
+          )
+        })}
+      </nav>
+      <div
+        ref={stripRef}
+        className="sticker-strip"
+        role="list"
+        aria-label={`${activePack} stickers`}
+      >
+        {packItems.map((drop) => {
+          const active = drop.id === item.id
+          const shot = isWork(drop) ? pictureFor(drop.image) : undefined
+          return (
+            <button
+              key={drop.id}
+              type="button"
+              role="listitem"
+              className={`sticker-thumb${active ? ' is-active' : ''}${shot ? '' : ' is-label'}`}
+              aria-current={active ? 'true' : undefined}
+              aria-label={drop.title}
+              onClick={() => navigate('stickers', drop.id)}
+            >
+              {shot ? (
+                <img
+                  src={shot.thumb}
+                  alt=""
+                  width={shot.thumbWidth}
+                  height={shot.thumbHeight}
+                  decoding="async"
+                />
+              ) : (
+                <span className="sticker-thumb-label">{drop.title}</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
       <p className="folio-kicker">{item.kicker}</p>
       <h2 className="folio-entry">{item.title}</h2>
       <p className="folio-deck">{section.deck}</p>
@@ -91,42 +178,6 @@ export function StickersView({
           </p>
         </>
       ) : null}
-      <ul className="sticker-drops">
-        {section.items.map((drop, index) => {
-          const active = drop.id === item.id
-          const shot = isWork(drop) ? pictureFor(drop.image) : undefined
-          return (
-            <li key={drop.id}>
-              <a
-                className={`sticker-drop${active ? ' is-active' : ''}`}
-                href={`#/stickers/${drop.id}`}
-                onClick={(event) => {
-                  event.preventDefault()
-                  navigate('stickers', drop.id)
-                }}
-              >
-                {shot ? (
-                  <span className="sticker-drop-sheet is-art">
-                    <img
-                      src={shot.thumb}
-                      alt=""
-                      width={shot.thumbWidth}
-                      height={shot.thumbHeight}
-                      decoding="async"
-                    />
-                  </span>
-                ) : (
-                  <span className="sticker-drop-sheet" aria-hidden="true" />
-                )}
-                <span className="sticker-drop-meta">
-                  <IndexMark n={index + 1} of={section.items.length} />
-                  <span className="sticker-drop-title">{drop.title}</span>
-                </span>
-              </a>
-            </li>
-          )
-        })}
-      </ul>
       <p className="folio-note">{note}</p>
       <p className="folio-meta">
         Reserved in <code>src/data/catalog.ts</code> — steal, rework, remix.

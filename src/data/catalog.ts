@@ -1070,3 +1070,111 @@ export function getItem(section: Section, itemId: string | undefined): CatalogIt
 export function appsIn(section: Section): AppItem[] {
   return section.items.filter((item): item is AppItem => item.kind === 'app')
 }
+
+export const STICKER_PACK_IDS = [
+  'all',
+  'food',
+  'music',
+  'characters',
+  'trippy',
+  'text',
+  'forthcoming',
+] as const
+
+export type StickerPackId = (typeof STICKER_PACK_IDS)[number]
+
+export const STICKER_PACKS: { id: StickerPackId; label: string }[] = [
+  { id: 'all', label: 'all' },
+  { id: 'food', label: 'food' },
+  { id: 'music', label: 'music' },
+  { id: 'characters', label: 'characters' },
+  { id: 'trippy', label: 'trippy' },
+  { id: 'text', label: 'text' },
+  { id: 'forthcoming', label: 'forthcoming' },
+]
+
+/** Pack membership. Order inside a pack follows the stickers section (newest first). */
+export const STICKER_PACK_MEMBERS: Record<
+  Exclude<StickerPackId, 'all'>,
+  readonly string[]
+> = {
+  food: [
+    'lemme-smashburger',
+    'lemme-smashburger-stamp',
+    'sweet-cheezus',
+    'good-lard-stained-glass',
+    'heavenly-grease-stained-glass',
+    'trinity-stained-glass',
+    'good-lard-text',
+    'heavenly-grease-text',
+    'sweet-cheezus-text',
+    'trinity-text',
+    'mr-fries',
+    'holy-cheezus',
+  ],
+  music: [
+    'bionic-dub',
+    'atcq',
+    'wasnt-me',
+    'long-train',
+    'discotheque',
+    'beesnees',
+    'listening-freq',
+    'get-in-loser-rave',
+  ],
+  characters: [
+    'piratata',
+    '314rrratata',
+    'piratata-notext',
+    'peace-among-worlds',
+    'nomsayin',
+    'kofi',
+    'rob-en-raf-sticker',
+  ],
+  trippy: [
+    'psy-frog',
+    'hidden-truth',
+    'what-the-fractal',
+    'lonely-hunter',
+    'ourcelia',
+    'sky-rider',
+  ],
+  text: [
+    'lemme-smashburger-stamp',
+    'good-lard-text',
+    'heavenly-grease-text',
+    'sweet-cheezus-text',
+    'trinity-text',
+    'holy-cheezus',
+    'get-in-loser-rave',
+  ],
+  forthcoming: [
+    'pack-01',
+    'pack-02',
+    'pack-03',
+    'canino-camino',
+    'dancer-in-the-waterfall',
+  ],
+}
+
+export function stickerPackItems(
+  section: Section,
+  pack: StickerPackId,
+): CatalogItem[] {
+  if (pack === 'all') {
+    return section.items.filter((item) => item.kind === 'work')
+  }
+  const members = new Set(STICKER_PACK_MEMBERS[pack])
+  return section.items.filter((item) => members.has(item.id))
+}
+
+export function packContainingSticker(
+  item: CatalogItem,
+  current: StickerPackId,
+  section: Section,
+): StickerPackId {
+  if (stickerPackItems(section, current).some((entry) => entry.id === item.id)) {
+    return current
+  }
+  return item.kind === 'placeholder' ? 'forthcoming' : 'all'
+}
