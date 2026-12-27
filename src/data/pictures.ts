@@ -754,6 +754,32 @@ export const PICTURES: Record<string, PictureSet> = {
     webp: "/assets/opt/trinity-text-w905.webp 905w",
     fallback: "/assets/opt/trinity-text-w905.webp",
   },
+  "/assets/lemme-smashburger.png": {
+    original: "/assets/lemme-smashburger.png",
+    width: 981,
+    height: 897,
+    displayWidth: 981,
+    displayHeight: 897,
+    thumb: "/assets/opt/lemme-smashburger-thumb.webp",
+    thumbWidth: 400,
+    thumbHeight: 366,
+    avif: "/assets/opt/lemme-smashburger-w981.webp 981w",
+    webp: "/assets/opt/lemme-smashburger-w981.webp 981w",
+    fallback: "/assets/opt/lemme-smashburger-w981.webp",
+  },
+  "/assets/lemme-smashburger-stamp.png": {
+    original: "/assets/lemme-smashburger-stamp.png",
+    width: 978,
+    height: 602,
+    displayWidth: 978,
+    displayHeight: 602,
+    thumb: "/assets/opt/lemme-smashburger-stamp-thumb.webp",
+    thumbWidth: 400,
+    thumbHeight: 246,
+    avif: "/assets/opt/lemme-smashburger-stamp-w978.webp 978w",
+    webp: "/assets/opt/lemme-smashburger-stamp-w978.webp 978w",
+    fallback: "/assets/opt/lemme-smashburger-stamp-w978.webp",
+  },
 }
 
 export function pictureFor(src: string): PictureSet | undefined {
