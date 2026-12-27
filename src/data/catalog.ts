@@ -38,7 +38,7 @@ export const ITEM_ALIASES: Record<string, { section: SectionId; item: string }> 
       item: 'el-banyo-es-guytarded',
     },
     'el-banyo': { section: 'portraits', item: 'el-banyo-es-guytarded' },
-    'trench-sers': { section: 'portraits', item: 'trench-sers' },
+    'trench-sers': { section: 'stickers', item: 'trench-sers' },
     'rob-en-raf-sticker': { section: 'stickers', item: 'rob-en-raf-sticker' },
     'get-in-loser-rave': { section: 'stickers', item: 'get-in-loser-rave' },
     'sky-rider': { section: 'stickers', item: 'sky-rider' },
@@ -580,30 +580,6 @@ export const SECTIONS: Section[] = [
           },
         ],
       },
-      forthcoming(
-        'trench-sers',
-        'trench sers',
-        'forthcoming',
-        'A reserved plate. Add the work in the catalog when it is ready.',
-      ),
-      forthcoming(
-        'lantern-light',
-        'Study in lantern light',
-        'forthcoming',
-        'A portrait slot. When the picture exists, replace this note with the image and a one-line caption.',
-      ),
-      forthcoming(
-        'three-quarter',
-        'Three-quarter, unnamed',
-        'forthcoming',
-        'Unnamed on purpose. Give it a sitter when you have one.',
-      ),
-      forthcoming(
-        'self-after-hours',
-        'Self, after hours',
-        'forthcoming',
-        'A reserved plate for a self-portrait that has not yet been taken.',
-      ),
     ],
   },
   {
@@ -1078,6 +1054,12 @@ export const SECTIONS: Section[] = [
         'forthcoming',
         'A sticker berth. Drop the dancer when the sheet is ready.',
       ),
+      forthcoming(
+        'trench-sers',
+        'trench sers',
+        'forthcoming',
+        'A sticker berth. Drop trench sers when the sheet is ready.',
+      ),
     ],
   },
 ]
@@ -1183,6 +1165,7 @@ export const STICKER_PACK_MEMBERS: Record<
     'pack-03',
     'canino-camino',
     'dancer-in-the-waterfall',
+    'trench-sers',
   ],
 }
 
