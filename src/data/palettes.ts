@@ -68,9 +68,9 @@ export const PALETTES: Palette[] = [
     muted: '#c4c1b8',
     accent: '#eae8e1',
     dark: true,
-    kingdom: '#8a92e6',
-    kingdomMid: '#a3a9ee',
-    kingdomIvory: '#17171a',
+    kingdom: '#b6b3c9',
+    kingdomMid: '#c8c5d8',
+    kingdomIvory: '#eae8e1',
   },
   {
     id: 'ink',
@@ -82,9 +82,9 @@ export const PALETTES: Palette[] = [
     muted: '#c4c1b8',
     accent: '#eae8e1',
     dark: true,
-    kingdom: '#9aa2ea',
-    kingdomMid: '#b3b8f0',
-    kingdomIvory: '#17171a',
+    kingdom: '#bebbd0',
+    kingdomMid: '#d0cde0',
+    kingdomIvory: '#eae8e1',
   },
 ]
 
