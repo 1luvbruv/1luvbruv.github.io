@@ -780,6 +780,19 @@ export const PICTURES: Record<string, PictureSet> = {
     webp: "/assets/opt/lemme-smashburger-stamp-w978.webp 978w",
     fallback: "/assets/opt/lemme-smashburger-stamp-w978.webp",
   },
+  "/assets/de-vage-bond.png": {
+    original: "/assets/de-vage-bond.png",
+    width: 1024,
+    height: 1024,
+    displayWidth: 1024,
+    displayHeight: 1024,
+    thumb: "/assets/opt/de-vage-bond-thumb.webp",
+    thumbWidth: 400,
+    thumbHeight: 400,
+    avif: "/assets/opt/de-vage-bond-w800.webp 800w, /assets/opt/de-vage-bond-w1024.webp 1024w",
+    webp: "/assets/opt/de-vage-bond-w800.webp 800w, /assets/opt/de-vage-bond-w1024.webp 1024w",
+    fallback: "/assets/opt/de-vage-bond-w1024.webp",
+  },
 }
 
 export function pictureFor(src: string): PictureSet | undefined {

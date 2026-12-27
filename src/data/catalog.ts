@@ -87,6 +87,7 @@ export const ITEM_ALIASES: Record<string, { section: SectionId; item: string }> 
     'heavenly-grease-text': { section: 'stickers', item: 'heavenly-grease-text' },
     'sweet-cheezus-text': { section: 'stickers', item: 'sweet-cheezus-text' },
     'trinity-text': { section: 'stickers', item: 'trinity-text' },
+    'de-vage-bond': { section: 'stickers', item: 'de-vage-bond' },
     'lemme-smashburger': { section: 'stickers', item: 'lemme-smashburger' },
     'lemme-smashburger-stamp': { section: 'stickers', item: 'lemme-smashburger-stamp' },
     'canino-camino': { section: 'stickers', item: 'canino-camino' },
@@ -611,6 +612,18 @@ export const SECTIONS: Section[] = [
     deck: 'Peelable packs and drops. The sheet is waiting.',
     items: [
       {
+        id: 'de-vage-bond',
+        title: 'De Vage Bond (Risograph Zine)',
+        kind: 'work',
+        kicker: 'Sticker',
+        note: 'Die-cut transparent sticker: De Vage Bond (Risograph Zine).',
+        image: '/assets/de-vage-bond.png',
+        alt: 'De Vage Bond risograph zine die-cut sticker',
+        width: 1024,
+        height: 1024,
+        frame: false,
+      },
+      {
         id: 'lemme-smashburger',
         title: 'Lemme Smashburger',
         kind: 'work',
@@ -1123,6 +1136,7 @@ export const STICKER_PACK_MEMBERS: Record<
     'get-in-loser-rave',
   ],
   characters: [
+    'de-vage-bond',
     'piratata',
     '314rrratata',
     'piratata-notext',
