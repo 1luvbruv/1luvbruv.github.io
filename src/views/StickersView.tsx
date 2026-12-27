@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { IndexMark } from '../components/IndexMark.tsx'
+import { OverflowCue } from '../components/OverflowCue.tsx'
 import { Picture } from '../components/Picture.tsx'
 import {
   STICKER_PACKS,
@@ -136,7 +137,14 @@ export function StickersView({
       </div>
       <h1 className="folio-title">{PAGE_TITLE}</h1>
       <p className="folio-subhead">{PAGE_SUBHEAD}</p>
-      <nav className="sticker-packs" aria-label="Sticker packs">
+      <OverflowCue
+        className="sticker-packs-overflow"
+        scrollerClassName="sticker-packs"
+        scrollerAs="nav"
+        ariaLabel="Sticker packs"
+        activeSelector="button.is-active"
+        scrollKey={activePack}
+      >
         {STICKER_PACKS.map((pack) => {
           const active = pack.id === activePack
           return (
@@ -151,7 +159,7 @@ export function StickersView({
             </button>
           )
         })}
-      </nav>
+      </OverflowCue>
       <div
         ref={stripRef}
         className="sticker-strip"

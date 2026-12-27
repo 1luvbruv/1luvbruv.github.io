@@ -399,6 +399,12 @@ html[data-theme='dark'] .stingin-roger {
   padding: 0 16px 0 16px;
 }
 
+.nav-overflow {
+  position: relative;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
 .nav-list {
   display: flex;
   align-items: center;
@@ -1065,13 +1071,94 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
   font-style: normal;
 }
 
+.overflow-cue {
+  position: relative;
+  min-width: 0;
+}
+
+.overflow-cue-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.overflow-cue-fade.is-left {
+  left: 0;
+  background: linear-gradient(to right, var(--bg) 28%, transparent);
+}
+
+.overflow-cue-fade.is-right {
+  right: 0;
+  background: linear-gradient(to left, var(--bg) 28%, transparent);
+}
+
+.overflow-cue-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: #23224a;
+  font-family: var(--mono);
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.overflow-cue-btn.is-left {
+  left: 0;
+}
+
+.overflow-cue-btn.is-right {
+  right: 0;
+}
+
+.overflow-cue-btn:hover,
+.overflow-cue-btn:focus-visible {
+  color: #23224a;
+  outline: none;
+}
+
+html[data-theme='dark'] .overflow-cue-btn,
+html[data-theme='dark'] .overflow-cue-btn:hover,
+html[data-theme='dark'] .overflow-cue-btn:focus-visible {
+  color: var(--ink-kingdom);
+}
+
+.overflow-cue.has-left .nav-list,
+.overflow-cue.has-left .sticker-packs {
+  padding-left: 44px;
+}
+
+.overflow-cue.has-right .nav-list,
+.overflow-cue.has-right .sticker-packs {
+  padding-right: 44px;
+}
+
+.sticker-packs-overflow {
+  margin: 0 0 16px;
+}
+
 .sticker-packs {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: 0.85rem;
-  margin: 0 0 16px;
+  margin: 0;
   min-width: 0;
 }
 
@@ -2034,14 +2121,25 @@ canvas {
     gap: 6px;
   }
 
-  .nav-list {
+  .nav-overflow {
     order: 3;
     flex: 1 1 100%;
     width: 100%;
-    padding: 0 8px;
     min-height: 48px;
     border-top: 1px solid var(--faint);
+  }
+
+  .nav-list {
+    width: 100%;
+    padding: 0 8px;
+    min-height: 48px;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .overflow-cue-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 30px;
   }
 
   .nav-list a {

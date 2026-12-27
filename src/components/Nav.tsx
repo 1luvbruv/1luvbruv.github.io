@@ -1,6 +1,7 @@
 import { SECTIONS, type SectionId } from '../data/catalog.ts'
 import { navigate } from '../lib/route.ts'
 import { IndexMark } from './IndexMark.tsx'
+import { OverflowCue } from './OverflowCue.tsx'
 import { StinginRoger } from './StinginRoger.tsx'
 import { ThemeSwatches } from './ThemeSwatches.tsx'
 import { Vegvisir } from './Vegvisir.tsx'
@@ -37,7 +38,14 @@ export function Nav({
         </a>
       </div>
       <div className="nav-tray">
-        <nav className="nav-list" aria-label="314R8ED">
+        <OverflowCue
+          className="nav-overflow"
+          scrollerClassName="nav-list"
+          scrollerAs="nav"
+          ariaLabel="314R8ED"
+          activeSelector="a.is-active"
+          scrollKey={sectionId}
+        >
           {SECTIONS.map((section) => {
             const itemId =
               section.id === 'concepts' ? 'dynamic-text' : section.items[0].id
@@ -57,7 +65,7 @@ export function Nav({
               </a>
             )
           })}
-        </nav>
+        </OverflowCue>
         <div className="nav-end">
           <Vegvisir />
           <IndexMark n={sectionIndex} of={sectionCount} className="nav-index" />
