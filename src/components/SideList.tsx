@@ -7,6 +7,7 @@ type SideListProps = {
   itemId: string
   itemIndex: number
   collapsed: boolean
+  empty?: boolean
   onToggle: () => void
 }
 
@@ -15,11 +16,14 @@ export function SideList({
   itemId,
   itemIndex,
   collapsed,
+  empty = false,
   onToggle,
 }: SideListProps) {
   const total = section.items.length
   return (
-    <aside className={`side${collapsed ? ' is-collapsed' : ''}`}>
+    <aside
+      className={`side${collapsed ? ' is-collapsed' : ''}${empty ? ' is-empty' : ''}`}
+    >
       <button
         type="button"
         className="side-toggle"
@@ -36,38 +40,42 @@ export function SideList({
         </span>
       </button>
       <div className="side-inner" id="section-index" aria-hidden={collapsed}>
-        <div className="side-head">
-          <p className="side-kicker">Index</p>
-          <IndexMark n={itemIndex} of={total} />
-        </div>
-        <h2 className="side-title">{section.indexLabel}</h2>
-        <p className="side-deck">{section.deck}</p>
-        <ol className="side-list">
-          {section.items.map((item, index) => (
-            <li key={item.id}>
-              <a
-                href={`#/${section.id}/${item.id}`}
-                className={item.id === itemId ? 'is-active' : undefined}
-                aria-current={item.id === itemId ? 'page' : undefined}
-                onClick={(event) => {
-                  event.preventDefault()
-                  navigate(section.id, item.id)
-                }}
-              >
-                <span className="side-num">
-                  {pad2(index + 1)}/{pad2(total)}
-                </span>
-                <span className="side-copy">
-                  <span className="side-item-title">{item.title}</span>
-                  <span className="side-item-kicker">{itemKicker(item)}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <p className="side-hint">
-          Add an entry in <code>src/data/catalog.ts</code>.
-        </p>
+        {empty ? null : (
+          <>
+            <div className="side-head">
+              <p className="side-kicker">Index</p>
+              <IndexMark n={itemIndex} of={total} />
+            </div>
+            <h2 className="side-title">{section.indexLabel}</h2>
+            <p className="side-deck">{section.deck}</p>
+            <ol className="side-list">
+              {section.items.map((item, index) => (
+                <li key={item.id}>
+                  <a
+                    href={`#/${section.id}/${item.id}`}
+                    className={item.id === itemId ? 'is-active' : undefined}
+                    aria-current={item.id === itemId ? 'page' : undefined}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      navigate(section.id, item.id)
+                    }}
+                  >
+                    <span className="side-num">
+                      {pad2(index + 1)}/{pad2(total)}
+                    </span>
+                    <span className="side-copy">
+                      <span className="side-item-title">{item.title}</span>
+                      <span className="side-item-kicker">{itemKicker(item)}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p className="side-hint">
+              Add an entry in <code>src/data/catalog.ts</code>.
+            </p>
+          </>
+        )}
       </div>
     </aside>
   )
