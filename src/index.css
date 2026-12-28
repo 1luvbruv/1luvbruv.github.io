@@ -214,7 +214,7 @@ html[data-theme='dark'] .rune-xd {
   position: absolute;
   right: 16px;
   bottom: 10px;
-  z-index: 0;
+  z-index: 4;
   width: 52px;
   height: 52px;
   margin: 0;
@@ -228,7 +228,7 @@ html[data-theme='dark'] .rune-xd {
 }
 
 .shell.is-bleed .mark-stamp {
-  z-index: 2;
+  z-index: 4;
   opacity: 0.14;
 }
 
@@ -581,12 +581,7 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
   min-height: 0;
   display: grid;
   grid-template-columns: var(--side-w) 1fr;
-  padding-bottom: var(--stamp-band);
   transition: grid-template-columns 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.shell.is-bleed .workspace {
-  padding-bottom: 0;
 }
 
 .workspace.is-collapsed {
@@ -772,12 +767,18 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
   grid-row: 1;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   background: var(--bg);
+}
+
+.main-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .main-surface {
@@ -794,6 +795,11 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  padding-bottom: var(--stamp-band);
+}
+
+.shell.is-bleed .main-body {
+  padding-bottom: 0;
 }
 
 .main-body > * {
@@ -820,20 +826,12 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
   z-index: 1;
 }
 
-.shell.is-bleed .main {
-  overflow: hidden;
-}
-
 .shell.is-bleed .main-surface,
 .shell.is-bleed .main-body,
 .main:has(.xd-stage) .main-surface,
 .main:has(.xd-stage) .main-body {
   height: 100%;
   min-height: 100%;
-}
-
-.main:has(.xd-stage) {
-  overflow: hidden;
 }
 
 .bleed {

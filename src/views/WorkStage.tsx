@@ -37,7 +37,7 @@ export function WorkStage({ section, item, itemIndex }: WorkStageProps) {
 
   useEffect(() => {
     setZoomed(null)
-    const main = document.querySelector('main.main')
+    const main = document.querySelector('.main-scroll')
     main?.scrollTo({ top: 0 })
   }, [item.id])
 

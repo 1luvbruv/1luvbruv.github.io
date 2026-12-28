@@ -117,7 +117,7 @@ export function SoundCloudPlayerProvider({ children }: { children: ReactNode }) 
         return
       }
       const rect = slot.getBoundingClientRect()
-      const main = document.querySelector('main.main')
+      const main = document.querySelector('.main-scroll')
       const mainRect = main?.getBoundingClientRect()
       iframe.classList.remove('is-parked')
       iframe.removeAttribute('aria-hidden')
@@ -140,7 +140,7 @@ export function SoundCloudPlayerProvider({ children }: { children: ReactNode }) 
     const observer = slot ? new ResizeObserver(place) : null
     if (slot) observer?.observe(slot)
     window.addEventListener('resize', place)
-    const main = document.querySelector('main.main')
+    const main = document.querySelector('.main-scroll')
     main?.addEventListener('scroll', place, { passive: true })
     return () => {
       observer?.disconnect()

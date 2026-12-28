@@ -72,63 +72,65 @@ export default function App() {
           onToggle={() => setCollapsed((value) => !value)}
         />
         <main className="main">
-          <div className="main-surface">
-            <PaperGrain />
-            <div className="main-body">
-              {isBleed ? (
-                <DynamicTextStage
-                  inverted={inverted}
-                  onInvert={setInverted}
-                  itemIndex={itemIndex}
-                  itemCount={section.items.length}
-                />
-              ) : item.kind === 'concept' && item.concept === 'ascii-art' ? (
-                <AsciiArtStage
-                  itemIndex={itemIndex}
-                  itemCount={section.items.length}
-                />
-              ) : item.kind === 'concept' && item.concept === 'xd-scroll' ? (
-                <XdScrollStage
-                  itemIndex={itemIndex}
-                  itemCount={section.items.length}
-                />
-              ) : item.kind === 'concept' && item.concept === 'bu-zit-dae' ? (
-                <BuZitDaeStage
-                  itemIndex={itemIndex}
-                  itemCount={section.items.length}
-                />
-              ) : section.id === 'music' ? (
-                <MusicView
-                  section={section}
-                  item={item}
-                  itemIndex={itemIndex}
-                />
-              ) : section.id === 'stickers' ? (
-                <StickersView
-                  section={section}
-                  item={item}
-                  itemIndex={itemIndex}
-                />
-              ) : section.id === '3apps' ? (
-                <AppsView
-                  section={section}
-                  item={item}
-                  itemIndex={itemIndex}
-                />
-              ) : item.kind === 'work' ? (
-                <WorkStage
-                  key="cartoons-stage"
-                  section={section}
-                  item={item}
-                  itemIndex={itemIndex}
-                />
-              ) : (
-                <PlaceholderStage
-                  section={section}
-                  item={item}
-                  itemIndex={itemIndex}
-                />
-              )}
+          <div className="main-scroll">
+            <div className="main-surface">
+              <PaperGrain />
+              <div className="main-body">
+                {isBleed ? (
+                  <DynamicTextStage
+                    inverted={inverted}
+                    onInvert={setInverted}
+                    itemIndex={itemIndex}
+                    itemCount={section.items.length}
+                  />
+                ) : item.kind === 'concept' && item.concept === 'ascii-art' ? (
+                  <AsciiArtStage
+                    itemIndex={itemIndex}
+                    itemCount={section.items.length}
+                  />
+                ) : item.kind === 'concept' && item.concept === 'xd-scroll' ? (
+                  <XdScrollStage
+                    itemIndex={itemIndex}
+                    itemCount={section.items.length}
+                  />
+                ) : item.kind === 'concept' && item.concept === 'bu-zit-dae' ? (
+                  <BuZitDaeStage
+                    itemIndex={itemIndex}
+                    itemCount={section.items.length}
+                  />
+                ) : section.id === 'music' ? (
+                  <MusicView
+                    section={section}
+                    item={item}
+                    itemIndex={itemIndex}
+                  />
+                ) : section.id === 'stickers' ? (
+                  <StickersView
+                    section={section}
+                    item={item}
+                    itemIndex={itemIndex}
+                  />
+                ) : section.id === '3apps' ? (
+                  <AppsView
+                    section={section}
+                    item={item}
+                    itemIndex={itemIndex}
+                  />
+                ) : item.kind === 'work' ? (
+                  <WorkStage
+                    key="cartoons-stage"
+                    section={section}
+                    item={item}
+                    itemIndex={itemIndex}
+                  />
+                ) : (
+                  <PlaceholderStage
+                    section={section}
+                    item={item}
+                    itemIndex={itemIndex}
+                  />
+                )}
+              </div>
             </div>
           </div>
         </main>
