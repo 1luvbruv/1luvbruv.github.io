@@ -594,11 +594,15 @@ export const SECTIONS: Section[] = [
         credits: [
           {
             role: 'reference',
-            label: 'Louis XIV',
+            label: 'Louis XIV — Green Gang',
+            url: 'https://en.wikipedia.org/wiki/Louis_XIV#Death',
+            note: 'Louis XIV died of gangrene ("ganggreen") — the pun behind the Green Gang.',
           },
           {
             role: 'reference',
-            label: 'King Louie',
+            label: 'King Louie (The Jungle Book)',
+            url: 'https://en.wikipedia.org/wiki/King_Louie',
+            note: 'King Louie from The Jungle Book ordering a pintje.',
           },
           {
             role: 'print',

@@ -1184,6 +1184,7 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
 }
 
 .credits-note {
+  flex-basis: 100%;
   color: var(--muted);
   font-size: 11px;
   font-style: normal;
