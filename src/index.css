@@ -215,33 +215,79 @@ html[data-theme='dark'] .rune-xd {
   right: 16px;
   bottom: 10px;
   z-index: 4;
+  display: block;
   width: 52px;
   height: 52px;
   margin: 0;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  font-style: normal;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mark-stamp img {
+  display: block;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   object-fit: cover;
   filter: grayscale(100%);
   mix-blend-mode: multiply;
   opacity: 0.22;
   pointer-events: none;
-  user-select: none;
+}
+
+.mark-stamp:hover img,
+.mark-stamp:focus-visible img {
+  opacity: 0.42;
+}
+
+.mark-stamp:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 3px;
 }
 
 .shell.is-bleed .mark-stamp {
   z-index: 4;
+}
+
+.shell.is-bleed .mark-stamp img {
   opacity: 0.14;
 }
 
-[data-invert='on'] .mark-stamp,
-html[data-theme='dark'] .mark-stamp {
+.shell.is-bleed .mark-stamp:hover img,
+.shell.is-bleed .mark-stamp:focus-visible img {
+  opacity: 0.32;
+}
+
+[data-invert='on'] .mark-stamp img,
+html[data-theme='dark'] .mark-stamp img {
   mix-blend-mode: screen;
   opacity: 0.28;
   filter: grayscale(100%) invert(1);
 }
 
-[data-invert='on'].shell.is-bleed .mark-stamp,
-html[data-theme='dark'] .shell.is-bleed .mark-stamp {
+[data-invert='on'] .mark-stamp:hover img,
+[data-invert='on'] .mark-stamp:focus-visible img,
+html[data-theme='dark'] .mark-stamp:hover img,
+html[data-theme='dark'] .mark-stamp:focus-visible img {
+  opacity: 0.5;
+}
+
+[data-invert='on'].shell.is-bleed .mark-stamp img,
+html[data-theme='dark'] .shell.is-bleed .mark-stamp img {
   opacity: 0.16;
+}
+
+[data-invert='on'].shell.is-bleed .mark-stamp:hover img,
+[data-invert='on'].shell.is-bleed .mark-stamp:focus-visible img,
+html[data-theme='dark'] .shell.is-bleed .mark-stamp:hover img,
+html[data-theme='dark'] .shell.is-bleed .mark-stamp:focus-visible img {
+  opacity: 0.34;
 }
 
 .whisper-quote {
