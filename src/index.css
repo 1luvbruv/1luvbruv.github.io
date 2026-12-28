@@ -115,12 +115,9 @@ html[data-theme='dark'] .shell {
 }
 
 .grain {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  z-index: 14;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
 }
@@ -132,20 +129,20 @@ html[data-theme='dark'] .shell {
   inset: 0;
   display: block;
   mix-blend-mode: multiply;
+  background-repeat: repeat;
+  background-attachment: scroll;
 }
 
 .grain-mottle {
   opacity: 0.34;
   background-image: url('/mottle.svg');
   background-size: 640px 640px;
-  background-position: var(--grain-shift-x, 0px) var(--grain-shift-y, 0px);
 }
 
 .grain-noise {
   opacity: 0.44;
   background-image: url('/grain.svg');
   background-size: 220px 220px;
-  background-position: var(--grain-shift-x, 0px) var(--grain-shift-y, 0px);
 }
 
 .grain-noise::after {
@@ -155,14 +152,14 @@ html[data-theme='dark'] .shell {
   opacity: 0.5;
   background-image: url('/grain.svg');
   background-size: 96px 96px;
-  background-position: var(--grain-shift-x, 0px) var(--grain-shift-y, 0px);
+  background-repeat: repeat;
+  background-attachment: scroll;
 }
 
 .grain-fibers {
   opacity: 0.5;
   background-image: url('/fibers.svg');
   background-size: 320px 320px;
-  background-position: var(--grain-shift-x, 0px) var(--grain-shift-y, 0px);
 }
 
 [data-invert='on'] .grain-mottle,
@@ -778,9 +775,64 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
   overflow: auto;
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.main-surface {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 auto;
+  min-height: 100%;
+  background: var(--bg);
+}
+
+.main-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.main-body > * {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+}
+
+.main-body img,
+.main-body picture,
+.main-body canvas,
+.main-body iframe,
+.main-body .strip-frame,
+.main-body .sticker-thumb,
+.main-body .app-card,
+.main-body .app-shot,
+.main-body .app-hero,
+.main-body .plate,
+.main-body .plate-frame,
+.main-body .sc-embed,
+.main-body .post-action-btn,
+.main-body .credits-block {
+  position: relative;
+  z-index: 1;
 }
 
 .shell.is-bleed .main {
+  overflow: hidden;
+}
+
+.shell.is-bleed .main-surface,
+.shell.is-bleed .main-body,
+.main:has(.xd-stage) .main-surface,
+.main:has(.xd-stage) .main-body {
+  height: 100%;
+  min-height: 100%;
+}
+
+.main:has(.xd-stage) {
   overflow: hidden;
 }
 
@@ -2861,7 +2913,10 @@ canvas {
 .xd-stage {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
   height: 100%;
+  max-height: 100%;
   overflow: hidden;
 }
 
