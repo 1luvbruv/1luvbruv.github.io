@@ -24,6 +24,8 @@
   --hover: var(--ink-gold);
   --faint: color-mix(in srgb, var(--fg) 16%, transparent);
   --fainter: color-mix(in srgb, var(--fg) 7%, transparent);
+  --rule: var(--faint);
+  --credits-hover: #23224a;
   --nav-h: 58px;
   --player-h: 46px;
   --side-w: 280px;
@@ -979,6 +981,87 @@ html[data-theme='dark'] .nav-list a.is-active:focus-visible {
   color: var(--muted);
   font-size: 13px;
   font-style: normal;
+}
+
+.credits-block {
+  margin: 28px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  max-width: 42em;
+}
+
+.credits-label {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.credits-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.credits-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  font-style: normal;
+}
+
+.credits-role {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.credits-name,
+.credits-link {
+  color: var(--fg);
+  font-style: normal;
+  text-decoration: none;
+}
+
+.credits-link:hover,
+.credits-link:focus-visible {
+  color: var(--credits-hover);
+  text-decoration: none;
+  outline: none;
+}
+
+.credits-out {
+  margin-left: 0.28em;
+  font-style: normal;
+}
+
+.credits-note {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.bleed .credits-block {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  z-index: 4;
+  margin: 0;
+  max-width: min(42em, calc(100% - 36px));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  cursor: auto;
 }
 
 .folio.is-music .folio-title {
@@ -2035,6 +2118,7 @@ html[data-theme='dark'] .app-hero {
 
 html[data-theme='dark'] {
   color-scheme: dark;
+  --credits-hover: var(--ink-kingdom);
   --ink-kingdom-stamp: #3a3954;
   --ink-kingdom-on-stamp: #e4e1f0;
   --player-bg: #23221f;
@@ -2245,6 +2329,15 @@ canvas {
   .apps,
   .app-feature {
     padding: 20px 16px 56px;
+  }
+
+  .credits-block {
+    margin-top: 22px;
+    padding-top: 12px;
+  }
+
+  .credits-item {
+    font-size: 12px;
   }
 
   .folio-title,

@@ -1,9 +1,12 @@
 import { useCallback, useState } from 'react'
+import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
+import type { CreditRef } from '../data/catalog.ts'
 
 type XdScrollStageProps = {
   itemIndex: number
   itemCount: number
+  credits?: CreditRef[]
 }
 
 type RowConfig = {
@@ -52,7 +55,11 @@ function generateRow(index: number): RowConfig {
 
 const ROWS: RowConfig[] = Array.from({ length: 19 }, (_, i) => generateRow(i))
 
-export function XdScrollStage({ itemIndex, itemCount }: XdScrollStageProps) {
+export function XdScrollStage({
+  itemIndex,
+  itemCount,
+  credits,
+}: XdScrollStageProps) {
   const [paused, setPaused] = useState(false)
   const [speed, setSpeed] = useState<'slow' | 'normal' | 'fast'>('normal')
   const [reversed, setReversed] = useState(false)
@@ -142,6 +149,7 @@ export function XdScrollStage({ itemIndex, itemCount }: XdScrollStageProps) {
           Reverse
         </button>
       </div>
+      <CreditsBlock credits={credits} />
     </article>
   )
 }

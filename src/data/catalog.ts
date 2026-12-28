@@ -4,6 +4,10 @@
  * To add a work, idea, or concept to any section, push an entry onto
  * that section's `items` array. The nav, side list, and stage all
  * read from this module — no routing or layout changes required.
+ *
+ * Optional `credits` on any entry render as a compact CreditsBlock
+ * at the bottom of that post. Omit the field when there is nothing
+ * factual to cite.
  */
 
 import { SOUNDCLOUD_ENTRIES, type SoundCloudEntry } from './soundcloud.ts'
@@ -103,12 +107,20 @@ export const ITEM_ALIASES: Record<string, { section: SectionId; item: string }> 
   }
 
 
+export interface CreditRef {
+  label: string
+  role?: string
+  url?: string
+  note?: string
+}
+
 export type PlaceholderItem = {
   id: string
   title: string
   kind: 'placeholder'
   kicker: string
   note: string
+  credits?: CreditRef[]
 }
 
 export type ConceptItem = {
@@ -120,6 +132,7 @@ export type ConceptItem = {
   note: string
   href?: string
   hrefLabel?: string
+  credits?: CreditRef[]
 }
 
 export type AppOverviewItem = {
@@ -127,6 +140,7 @@ export type AppOverviewItem = {
   title: string
   kind: 'apps-overview'
   kicker: string
+  credits?: CreditRef[]
 }
 
 export type AppItem = {
@@ -138,6 +152,7 @@ export type AppItem = {
   image: string
   description: string
   tags: string[]
+  credits?: CreditRef[]
 }
 
 export type GalleryShot = {
@@ -169,6 +184,7 @@ export type WorkItem = {
   wide?: boolean
   gallery?: GalleryShot[]
   group?: WorkGroup
+  credits?: CreditRef[]
 }
 
 export type MusicItem = {
@@ -178,6 +194,7 @@ export type MusicItem = {
   kicker: string
   note: string
   soundcloudUrl: string
+  credits?: CreditRef[]
 }
 
 function musicItemFromEntry(entry: SoundCloudEntry): MusicItem {
@@ -188,6 +205,7 @@ function musicItemFromEntry(entry: SoundCloudEntry): MusicItem {
     kicker: entry.kicker,
     note: entry.note,
     soundcloudUrl: entry.url,
+    credits: entry.credits,
   }
 }
 
@@ -244,6 +262,14 @@ export const SECTIONS: Section[] = [
         note: 'Static 3D extruded text, after Malvah Studio on Awwwards. Large monochrome letterforms in CSS perspective with depth-of-field blur, film grain, and soft glow.',
         href: 'https://www.awwwards.com/inspiration/preloader-malvah-studio',
         hrefLabel: 'Original on Awwwards ↗',
+        credits: [
+          {
+            role: 'inspired by',
+            label: 'Malvah Studio',
+            url: 'https://www.awwwards.com/inspiration/preloader-malvah-studio',
+            note: 'Original on Awwwards',
+          },
+        ],
       },
       {
         id: 'ascii-art',
@@ -268,6 +294,12 @@ export const SECTIONS: Section[] = [
         kicker: '05 — POC',
         concept: 'bu-zit-dae',
         note: 'Kenst dich m vinde? — Wheres Waldo-style Limburg search-and-find book (2 POC pages).',
+        credits: [
+          {
+            role: 'inspired by',
+            label: "Where's Waldo",
+          },
+        ],
       },
     ],
   },
@@ -379,6 +411,12 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: '4-panel comic',
         note: '4-panel comic · Bad Kingdom Indigo Ink · Flemish',
+        credits: [
+          {
+            role: 'print',
+            label: 'Bad Kingdom Indigo Ink',
+          },
+        ],
         image: '/assets/rob-en-raf-modern-frituur-brak.jpg',
         alt: 'ROB & RAF — De Beste Bergbeklimmers van heel België, four-panel comic with modern climbing gear and FRITUUR BRAK',
         width: 2400,
@@ -392,6 +430,12 @@ export const SECTIONS: Section[] = [
         kicker: 'Babel & Beeld',
         series: 'Babel & Beeld',
         note: '3-panel risograph zine · Babel & Beeld · Flemish',
+        credits: [
+          {
+            role: 'print',
+            label: 'Babel & Beeld',
+          },
+        ],
         image: '/assets/rope-proces-3panel-riso.jpg',
         alt: 'K, nope / Het Rope-proces, three-panel risograph comic by Babel & Beeld',
         width: 2820,
@@ -467,6 +511,12 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Meme',
         note: 'me looking at my socks after a long day: After all… why not? Why shouldn\'t I nunchuck with them?',
+        credits: [
+          {
+            role: 'pirated from',
+            label: 'The Lord of the Rings — Bilbo Baggins',
+          },
+        ],
         image: '/assets/bilbo-nunchuck-with-fluffy-socks.jpg',
         alt: 'Bilbo holding patterned socks: After all… why not? Why shouldn\'t I nunchuck with them?',
         width: 1024,
@@ -488,6 +538,12 @@ export const SECTIONS: Section[] = [
         kicker: 'Risograph · Babel & Beeld',
         series: 'Babel & Beeld',
         note: 'A 3:4 Babel & Beeld risograph poster. A deadpan mariachi band on a bathroom-tile desert; the fourth sits on the toilet, still scratching. Two finals: BIA cap and no-hat.',
+        credits: [
+          {
+            role: 'print',
+            label: 'Babel & Beeld',
+          },
+        ],
         image: '/assets/el-banyo-es-guytarded.jpg',
         alt: 'el banyo es GUYTARDED, poster of a mariachi band on a checkerboard floor under a desert sun',
         width: 864,
@@ -517,6 +573,12 @@ export const SECTIONS: Section[] = [
         kicker: 'Risograph · Babel & Beeld',
         series: 'Babel & Beeld',
         note: 'A 3:4 Babel & Beeld risograph poster. The waves are three women; a man on the beach says it is kind of a beach, you sea. Deep navy, coral, and ochre on cream paper.',
+        credits: [
+          {
+            role: 'print',
+            label: 'Babel & Beeld',
+          },
+        ],
         image: '/assets/the-waves.jpg',
         alt: 'The Waves, poster of three wave-women rising from a rust-and-navy sea while a man in a coat walks the beach',
         width: 864,
@@ -529,6 +591,20 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Wide scene',
         note: 'A 16:9 Flemish tavern tapestry in Bad Kingdom indigo. Cafe 14 is Louis XIV behind the bar; King Louie orders a pint. Two inks: indigo on off-white, forest green only on the Green Gang.',
+        credits: [
+          {
+            role: 'reference',
+            label: 'Louis XIV',
+          },
+          {
+            role: 'reference',
+            label: 'King Louie',
+          },
+          {
+            role: 'print',
+            label: 'Bad Kingdom indigo',
+          },
+        ],
         image: '/assets/cafe-14.jpg',
         alt: 'Cafe 14, a crowded indigo tavern with monkeys, a yeti, an ape at the bar, and a golden-hour banner',
         width: 1280,
@@ -594,6 +670,16 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Sticker',
         note: 'Iggy Pop + 4 Laa-Laas',
+        credits: [
+          {
+            role: 'pirated from',
+            label: 'Iggy Pop — "The Passenger"',
+          },
+          {
+            role: 'pirated from',
+            label: 'Teletubbies (Laa-Laa)',
+          },
+        ],
         image: '/assets/iggy-and-i-ride.png',
         alt: 'Iggy Pop and four Laa-Laas die-cut sticker with & I Ride speech bubble',
         width: 1239,
@@ -642,6 +728,12 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Sticker',
         note: 'Die-cut transparent sticker: Piratata.',
+        credits: [
+          {
+            role: 'pirated from',
+            label: 'Pokémon (Rattata)',
+          },
+        ],
         image: '/assets/piratata-v2.png',
         alt: 'Piratata die-cut sticker',
         width: 997,
@@ -654,6 +746,12 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Sticker',
         note: 'Die-cut transparent sticker: 3.14rrratata.',
+        credits: [
+          {
+            role: 'pirated from',
+            label: 'Pokémon (Rattata)',
+          },
+        ],
         image: '/assets/314rrratata-v2.png',
         alt: '3.14rrratata die-cut sticker',
         width: 997,
@@ -666,6 +764,12 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Sticker',
         note: 'Die-cut transparent sticker: Piratata without text.',
+        credits: [
+          {
+            role: 'pirated from',
+            label: 'Pokémon (Rattata)',
+          },
+        ],
         image: '/assets/piratata-v2-notext.png',
         alt: 'Piratata no text die-cut sticker',
         width: 997,
@@ -774,6 +878,12 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Sticker',
         note: 'Die-cut transparent sticker: Peace among worlds.',
+        credits: [
+          {
+            role: 'pirated from',
+            label: 'Rick and Morty',
+          },
+        ],
         image: '/assets/peace-among-worlds.png',
         alt: 'Peace Among Worlds die-cut sticker',
         width: 858,
@@ -810,6 +920,12 @@ export const SECTIONS: Section[] = [
         kind: 'work',
         kicker: 'Sticker',
         note: 'Die-cut sticker: a tribe called quest.',
+        credits: [
+          {
+            role: 'pirated from',
+            label: 'A Tribe Called Quest',
+          },
+        ],
         image: '/assets/atcq.png',
         alt: 'a tribe called quest die-cut sticker',
         width: 1000,

@@ -1,3 +1,4 @@
+import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
 import type { CatalogItem, MusicItem, Section } from '../data/catalog.ts'
 import { useSoundCloudPlayer } from '../hooks/useSoundCloudPlayer.tsx'
@@ -46,6 +47,7 @@ export function MusicView({ section, item, itemIndex }: MusicViewProps) {
           Open on SoundCloud
         </a>
       </p>
+      <CreditsBlock credits={item.credits} />
     </article>
   )
 }

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
 import { Picture } from '../components/Picture.tsx'
+import type { CreditRef } from '../data/catalog.ts'
 import { pictureFor, type PictureSet } from '../data/pictures.ts'
 
 type BuZitDaeStageProps = {
   itemIndex: number
   itemCount: number
+  credits?: CreditRef[]
 }
 
 type Zoomed = {
@@ -33,7 +36,11 @@ const PAGES = [
 const STAGE_SIZES = '(max-width: 860px) 92vw, min(72vw, 1600px)'
 const ZOOM_SIZES = '100vw'
 
-export function BuZitDaeStage({ itemIndex, itemCount }: BuZitDaeStageProps) {
+export function BuZitDaeStage({
+  itemIndex,
+  itemCount,
+  credits,
+}: BuZitDaeStageProps) {
   const [zoomed, setZoomed] = useState<Zoomed | null>(null)
 
   useEffect(() => {
@@ -98,6 +105,8 @@ export function BuZitDaeStage({ itemIndex, itemCount }: BuZitDaeStageProps) {
           )
         })}
       </div>
+
+      <CreditsBlock credits={credits} />
 
       {zoomed
         ? createPortal(

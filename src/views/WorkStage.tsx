@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
 import { Picture } from '../components/Picture.tsx'
 import type { GalleryShot, Section, WorkItem } from '../data/catalog.ts'
@@ -131,6 +132,7 @@ export function WorkStage({ section, item, itemIndex }: WorkStageProps) {
           ))}
         </ul>
       ) : null}
+      <CreditsBlock credits={item.credits} />
       {zoomed
         ? createPortal(
             <div

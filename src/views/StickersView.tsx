@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
 import { OverflowCue } from '../components/OverflowCue.tsx'
 import { Picture } from '../components/Picture.tsx'
@@ -225,6 +226,7 @@ export function StickersView({
       <p className="folio-meta">
         Reserved in <code>src/data/catalog.ts</code> — steal, rework, remix.
       </p>
+      <CreditsBlock credits={item.credits} />
       {zoomed && work
         ? createPortal(
             <div

@@ -4,6 +4,12 @@ export type SoundCloudEntry = {
   kicker: string
   note: string
   url: string
+  credits?: {
+    label: string
+    role?: string
+    url?: string
+    note?: string
+  }[]
 }
 
 /**

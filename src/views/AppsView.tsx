@@ -1,3 +1,4 @@
+import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
 import {
   appsIn,
@@ -25,6 +26,8 @@ export function AppsView({ section, item, itemIndex }: AppsViewProps) {
       />
     )
   }
+
+  const overviewCredits = item.kind === 'apps-overview' ? item.credits : undefined
 
   return (
     <article className="apps">
@@ -72,6 +75,7 @@ export function AppsView({ section, item, itemIndex }: AppsViewProps) {
           </li>
         ))}
       </ul>
+      <CreditsBlock credits={overviewCredits} />
     </article>
   )
 }
@@ -107,6 +111,7 @@ function AppFeature({
           <li key={tag}>{tag}</li>
         ))}
       </ul>
+      <CreditsBlock credits={app.credits} />
     </article>
   )
 }
