@@ -79,25 +79,21 @@ export default function App() {
               onInvert={setInverted}
               itemIndex={itemIndex}
               itemCount={section.items.length}
-              credits={item.credits}
             />
           ) : item.kind === 'concept' && item.concept === 'ascii-art' ? (
             <AsciiArtStage
               itemIndex={itemIndex}
               itemCount={section.items.length}
-              credits={item.credits}
             />
           ) : item.kind === 'concept' && item.concept === 'xd-scroll' ? (
             <XdScrollStage
               itemIndex={itemIndex}
               itemCount={section.items.length}
-              credits={item.credits}
             />
           ) : item.kind === 'concept' && item.concept === 'bu-zit-dae' ? (
             <BuZitDaeStage
               itemIndex={itemIndex}
               itemCount={section.items.length}
-              credits={item.credits}
             />
           ) : section.id === 'music' ? (
             <MusicView

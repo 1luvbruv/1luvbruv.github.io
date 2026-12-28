@@ -5,9 +5,9 @@
  * that section's `items` array. The nav, side list, and stage all
  * read from this module — no routing or layout changes required.
  *
- * Optional `credits` on any entry render as a compact CreditsBlock
- * at the bottom of that post. Omit the field when there is nothing
- * factual to cite.
+ * Optional `credits` on any entry unlock a SOURCE / CREDITS toggle
+ * in the post action row. Omit the field when there is nothing
+ * factual to cite. SHARE is always available.
  */
 
 import { SOUNDCLOUD_ENTRIES, type SoundCloudEntry } from './soundcloud.ts'

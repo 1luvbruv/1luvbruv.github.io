@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
-import type { CreditRef } from '../data/catalog.ts'
+import { PostActions } from '../components/PostActions.tsx'
 import {
   renderAsciiArt,
   getRandomPhrase,
@@ -16,7 +15,6 @@ import {
 type AsciiArtStageProps = {
   itemIndex: number
   itemCount: number
-  credits?: CreditRef[]
 }
 
 const STYLES: AsciiStyle[] = [
@@ -51,11 +49,7 @@ const DEFAULT_SETTINGS: AsciiSettings = {
   spacing: 'normal',
 }
 
-export function AsciiArtStage({
-  itemIndex,
-  itemCount,
-  credits,
-}: AsciiArtStageProps) {
+export function AsciiArtStage({ itemIndex, itemCount }: AsciiArtStageProps) {
   const [settings, setSettings] = useState<AsciiSettings>(DEFAULT_SETTINGS)
   const [copied, setCopied] = useState(false)
   const [output, setOutput] = useState('')
@@ -224,7 +218,7 @@ export function AsciiArtStage({
       <p className="folio-meta">
         Built for <code>src/data/catalog.ts</code> — steal, rework, remix.
       </p>
-      <CreditsBlock credits={credits} />
+      <PostActions />
     </article>
   )
 }

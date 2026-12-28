@@ -1,4 +1,4 @@
-import { CreditsBlock } from '../components/CreditsBlock.tsx'
+import { PostActions } from '../components/PostActions.tsx'
 import { Extruded3DText } from '../components/Extruded3DText.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
 import { InkPlate } from '../components/InkPlate.tsx'
@@ -68,7 +68,7 @@ export function PlaceholderStage({
           Reserved in <code>src/data/catalog.ts</code> — steal, rework, remix.
         </p>
       ) : null}
-      <CreditsBlock credits={item.credits} />
+      <PostActions />
     </article>
   )
 }

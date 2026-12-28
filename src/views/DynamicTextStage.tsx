@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ControlDrawer } from '../components/ControlDrawer.tsx'
-import { CreditsBlock } from '../components/CreditsBlock.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
-import type { CreditRef } from '../data/catalog.ts'
+import { PostActions } from '../components/PostActions.tsx'
 import { DYNAMIC_TEXT_COPY } from '../data/copy.ts'
 import { TextWrapEngine, type WrapSettings } from '../lib/textWrap.ts'
 
@@ -11,7 +10,6 @@ type DynamicTextStageProps = {
   onInvert: (value: boolean) => void
   itemIndex: number
   itemCount: number
-  credits?: CreditRef[]
 }
 
 const DEFAULT_SETTINGS: WrapSettings = {
@@ -30,7 +28,6 @@ export function DynamicTextStage({
   onInvert,
   itemIndex,
   itemCount,
-  credits,
 }: DynamicTextStageProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -185,7 +182,7 @@ export function DynamicTextStage({
         onChange={patch}
         defaultText={DYNAMIC_TEXT_COPY}
       />
-      <CreditsBlock credits={credits} />
+      <PostActions />
     </div>
   )
 }
