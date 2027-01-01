@@ -614,72 +614,76 @@ function UploadTrackForm({
       }}
     >
       <h2 className="folio-entry">Add track</h2>
-      <label>
-        Audio
-        <input
-          type="file"
-          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aif,.aiff,audio/*"
-          onChange={(event) => {
-            const next = event.target.files?.[0] ?? null
-            setFile(next)
-            if (next && !title.trim()) setTitle(titleFromFileName(next.name))
-          }}
-        />
-      </label>
-      <div className="manage-pair">
-        <label>
-          Title
-          <input value={title} onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <label>
-          Artist
-          <input value={artist} onChange={(event) => setArtist(event.target.value)} />
-        </label>
-      </div>
-      <div className="manage-art-row">
-        <img className="manage-thumb" src={previewSrc} alt="" />
-        <label>
-          Artwork
-          <input
-            type="file"
-            accept=".jpg,.jpeg,.png,.webp,image/*"
-            onChange={(event) => setArtwork(event.target.files?.[0] ?? null)}
-          />
-          <span className="manage-hint">optional, uses default artwork if empty</span>
-        </label>
-      </div>
-      <div className="manage-row">
-        <label className="manage-check">
-          <input
-            type="checkbox"
-            checked={downloadable}
-            onChange={(event) => setDownloadable(event.target.checked)}
-          />
-          Downloadable
-        </label>
-        <button type="submit" className="post-action-btn" disabled={busy}>
-          UPLOAD
-        </button>
-      </div>
-      {convertProgress != null ? (
-        <div className="manage-convert">
-          <p className="manage-progress">CONVERTING {Math.round(convertProgress * 100)}%</p>
-          <div
-            className="manage-progress-bar"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(convertProgress * 100)}
-          >
-            <span style={{ width: `${Math.round(convertProgress * 100)}%` }} />
+      <div className="manage-split">
+        <div className="manage-split-main">
+          <label>
+            Audio
+            <input
+              type="file"
+              accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aif,.aiff,audio/*"
+              onChange={(event) => {
+                const next = event.target.files?.[0] ?? null
+                setFile(next)
+                if (next && !title.trim()) setTitle(titleFromFileName(next.name))
+              }}
+            />
+          </label>
+          <div className="manage-pair">
+            <label>
+              Title
+              <input value={title} onChange={(event) => setTitle(event.target.value)} />
+            </label>
+            <label>
+              Artist
+              <input value={artist} onChange={(event) => setArtist(event.target.value)} />
+            </label>
           </div>
-          <button type="button" className="post-action-btn" onClick={onCancelConvert}>
-            CANCEL
-          </button>
+          <div className="manage-row">
+            <label className="manage-check">
+              <input
+                type="checkbox"
+                checked={downloadable}
+                onChange={(event) => setDownloadable(event.target.checked)}
+              />
+              Downloadable
+            </label>
+            <button type="submit" className="post-action-btn" disabled={busy}>
+              UPLOAD
+            </button>
+          </div>
+          {convertProgress != null ? (
+            <div className="manage-convert">
+              <p className="manage-progress">CONVERTING {Math.round(convertProgress * 100)}%</p>
+              <div
+                className="manage-progress-bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(convertProgress * 100)}
+              >
+                <span style={{ width: `${Math.round(convertProgress * 100)}%` }} />
+              </div>
+              <button type="button" className="post-action-btn" onClick={onCancelConvert}>
+                CANCEL
+              </button>
+            </div>
+          ) : uploadProgress != null ? (
+            <p className="manage-progress">Upload {Math.round(uploadProgress * 100)}%</p>
+          ) : null}
         </div>
-      ) : uploadProgress != null ? (
-        <p className="manage-progress">Upload {Math.round(uploadProgress * 100)}%</p>
-      ) : null}
+        <div className="manage-art-side">
+          <img className="manage-thumb is-preview" src={previewSrc} alt="" />
+          <label>
+            Artwork
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/*"
+              onChange={(event) => setArtwork(event.target.files?.[0] ?? null)}
+            />
+            <span className="manage-hint">optional, uses default artwork if empty</span>
+          </label>
+        </div>
+      </div>
     </form>
   )
 }
@@ -930,9 +934,8 @@ function PlaylistEditor({
 
   return (
     <div className="manage-card manage-playlist">
-      <div className="manage-playlist-head">
-        <img className="manage-thumb" src={coverSrc} alt="" />
-        <div className="manage-playlist-fields">
+      <div className="manage-split">
+        <div className="manage-split-main">
           <div className="manage-pair">
             <label>
               Title
@@ -968,48 +971,51 @@ function PlaylistEditor({
               />
               Visible
             </label>
-            <label className="manage-file-btn">
-              COVER
-              <input
-                type="file"
-                accept=".jpg,.jpeg,.png,.webp,image/*"
-                onChange={(event) => setCover(event.target.files?.[0] ?? null)}
-              />
-            </label>
+          </div>
+          <div className="manage-row">
             <button
               type="button"
               className="post-action-btn"
-              disabled={busy || !cover}
-              onClick={() => cover && onCover(cover)}
+              disabled={busy}
+              onClick={() =>
+                onChange({
+                  title: title.trim() || playlist.title,
+                  description: description.trim() || undefined,
+                })
+              }
             >
-              SAVE COVER
+              SAVE
+            </button>
+            <button type="button" className="post-action-btn" disabled={busy} onClick={() => onMove(-1)}>
+              UP
+            </button>
+            <button type="button" className="post-action-btn" disabled={busy} onClick={() => onMove(1)}>
+              DOWN
+            </button>
+            <button type="button" className="post-action-btn" disabled={busy} onClick={onDelete}>
+              DELETE
             </button>
           </div>
         </div>
-      </div>
-      <div className="manage-row">
-        <button
-          type="button"
-          className="post-action-btn"
-          disabled={busy}
-          onClick={() =>
-            onChange({
-              title: title.trim() || playlist.title,
-              description: description.trim() || undefined,
-            })
-          }
-        >
-          SAVE
-        </button>
-        <button type="button" className="post-action-btn" disabled={busy} onClick={() => onMove(-1)}>
-          UP
-        </button>
-        <button type="button" className="post-action-btn" disabled={busy} onClick={() => onMove(1)}>
-          DOWN
-        </button>
-        <button type="button" className="post-action-btn" disabled={busy} onClick={onDelete}>
-          DELETE
-        </button>
+        <div className="manage-art-side">
+          <img className="manage-thumb is-preview" src={coverSrc} alt="" />
+          <label>
+            Cover
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/*"
+              onChange={(event) => setCover(event.target.files?.[0] ?? null)}
+            />
+          </label>
+          <button
+            type="button"
+            className="post-action-btn"
+            disabled={busy || !cover}
+            onClick={() => cover && onCover(cover)}
+          >
+            SAVE COVER
+          </button>
+        </div>
       </div>
       <ol className="manage-track-order">
         {playlist.trackIds.map((id, index) => {

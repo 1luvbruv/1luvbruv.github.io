@@ -3476,17 +3476,37 @@ canvas {
   gap: 6px;
 }
 
-.manage-art-row,
-.manage-track-head,
-.manage-playlist-head {
+.manage-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.manage-split-main,
+.manage-art-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.manage-art-side {
+  width: 100%;
+}
+
+.manage-art-side input[type='file'] {
+  width: 100%;
+  max-width: 100%;
+}
+
+.manage-track-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
 }
 
-.manage-art-row label,
-.manage-playlist-fields,
 .manage-track-copy {
   flex: 1 1 12rem;
   min-width: 0;
@@ -3504,6 +3524,11 @@ canvas {
 .manage-thumb.is-small {
   width: 28px;
   height: 28px;
+}
+
+.manage-thumb.is-preview {
+  width: 72px;
+  height: 72px;
 }
 
 .manage-track-name {
@@ -3636,6 +3661,15 @@ canvas {
   .manage-columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: 14px 20px;
+  }
+
+  .manage-split {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 10px 12px;
+  }
+
+  .manage-art-side {
+    width: 200px;
   }
 }
 
