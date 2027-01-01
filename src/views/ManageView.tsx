@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import {
   ARTWORK_EXTENSIONS,
+  ARTWORK_PLACEHOLDER,
   AUDIO_EXTENSIONS,
   EMPTY_LIBRARY,
   MUSIC_SOFT_LIMIT_KB,
   fileExtension,
+  libraryFileUrl,
   nowIso,
   orderedPlaylists,
   slugify,
+  trackArtworkUrl,
   uniqueId,
   type Library,
   type LibraryPlaylist,
@@ -39,6 +42,21 @@ function moveItem<T>(list: T[], from: number, to: number): T[] {
   const [item] = next.splice(from, 1)
   next.splice(to, 0, item)
   return next
+}
+
+function useFilePreview(file: File | null): string | null {
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
+  useEffect(() => {
+    return () => {
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [url])
+  return url
+}
+
+function defaultArtworkUrl(library: Library): string {
+  if (!library.defaultArtwork) return ARTWORK_PLACEHOLDER
+  return libraryFileUrl(library.defaultArtwork, library.defaultArtwork)
 }
 
 export function ManageView() {
@@ -174,7 +192,18 @@ export function ManageView() {
   return (
     <article className="folio is-manage">
       <div className="manage-head">
-        <h1 className="folio-title">manage</h1>
+        <div className="manage-head-copy">
+          <h1 className="folio-title">manage</h1>
+          <p className="folio-deck">
+            Changes appear about a minute after saving, once GitHub Pages rebuilds.
+          </p>
+          {repoSize != null ? (
+            <p className={`manage-size${sizeRatio >= 0.8 ? ' is-warn' : ''}`}>
+              Repo size {repoSize} KB of about {MUSIC_SOFT_LIMIT_KB} KB
+              {sizeRatio >= 0.8 ? ' — above 80% of the soft limit.' : '.'}
+            </p>
+          ) : null}
+        </div>
         <button
           type="button"
           className="post-action-btn"
@@ -187,264 +216,245 @@ export function ManageView() {
           SIGN OUT
         </button>
       </div>
-      <p className="folio-deck">
-        Changes appear on the site about a minute after saving, once GitHub Pages
-        rebuilds.
-      </p>
-      {repoSize != null ? (
-        <p className={`manage-size${sizeRatio >= 0.8 ? ' is-warn' : ''}`}>
-          Repo size {repoSize} KB of about {MUSIC_SOFT_LIMIT_KB} KB
-          {sizeRatio >= 0.8 ? ' — above 80% of the soft limit.' : '.'}
-        </p>
-      ) : null}
-      {convertProgress != null ? (
-        <div className="manage-convert">
-          <p className="manage-progress">CONVERTING {Math.round(convertProgress * 100)}%</p>
-          <div
-            className="manage-progress-bar"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(convertProgress * 100)}
-          >
-            <span style={{ width: `${Math.round(convertProgress * 100)}%` }} />
-          </div>
-          <button type="button" className="post-action-btn" onClick={cancelConvert}>
-            CANCEL
-          </button>
-        </div>
-      ) : progress != null ? (
-        <p className="manage-progress">Upload {Math.round(progress * 100)}%</p>
-      ) : null}
       {status ? <p className="manage-status">{status}</p> : null}
       {error ? <p className="manage-error">{error}</p> : null}
 
-      <UploadTrackForm
-        busy={busy}
-        library={library}
-        onSubmit={(payload) =>
-          run(async () => {
-            const controller = beginConvert()
-            await uploadNewTrack(
-              token,
-              library,
-              sha,
-              payload,
-              setProgress,
-              setConvertProgress,
-              controller.signal,
-              saveLibrary,
-            )
-          })
-        }
-      />
-
-      <DefaultArtworkForm
-        busy={busy}
-        onSubmit={(file) =>
-          run(async () => {
-            const ext = fileExtension(file.name)
-            const path = `artwork/default-v${Date.now()}.${ext}`
-            await uploadRepoFile(token, path, file, 'Update default artwork', setProgress, library.defaultArtwork ?? undefined)
-            const latest = await fetchLibraryFile(token)
-            await saveLibrary(
-              { ...latest.library, defaultArtwork: path },
-              'Set default artwork',
-            )
-          })
-        }
-      />
-
-      <section className="manage-block">
-        <h2 className="folio-entry">Tracks</h2>
-        {library.tracks.map((track) => (
-          <TrackEditor
-            key={track.id}
-            track={track}
+      <div className="manage-columns">
+        <div className="manage-col">
+          <UploadTrackForm
             busy={busy}
-            onSave={(patch) =>
-              run(async () => {
-                const next = {
-                  ...library,
-                  tracks: library.tracks.map((entry) =>
-                    entry.id === track.id
-                      ? { ...entry, ...patch, updatedAt: nowIso() }
-                      : entry,
-                  ),
-                }
-                await saveLibrary(next, `Edit ${track.title}`)
-              })
-            }
-            onReplace={(file, versionLabel) =>
+            library={library}
+            convertProgress={convertProgress}
+            uploadProgress={progress}
+            onCancelConvert={cancelConvert}
+            onSubmit={(payload) =>
               run(async () => {
                 const controller = beginConvert()
-                await replaceTrack(
+                await uploadNewTrack(
                   token,
                   library,
-                  track,
-                  file,
-                  versionLabel,
+                  sha,
+                  payload,
                   setProgress,
                   setConvertProgress,
                   controller.signal,
-                )
-              })
-            }
-            onArtwork={(file) =>
-              run(async () => {
-                const ext = fileExtension(file.name)
-                const path = `artwork/${track.id}-v${Date.now()}.${ext}`
-                await uploadRepoFile(token, path, file, `Artwork for ${track.title}`, setProgress, track.artwork)
-                const latest = await fetchLibraryFile(token)
-                await saveLibrary(
-                  {
-                    ...latest.library,
-                    tracks: latest.library.tracks.map((entry) =>
-                      entry.id === track.id
-                        ? { ...entry, artwork: path, updatedAt: nowIso() }
-                        : entry,
-                    ),
-                  },
-                  `Set artwork for ${track.title}`,
-                )
-              })
-            }
-            onRemoveArtwork={() =>
-              run(async () => {
-                if (track.artwork) await deleteRepoFile(token, track.artwork, `Remove artwork for ${track.title}`)
-                const latest = await fetchLibraryFile(token)
-                await saveLibrary(
-                  {
-                    ...latest.library,
-                    tracks: latest.library.tracks.map((entry) =>
-                      entry.id === track.id
-                        ? { ...entry, artwork: undefined, updatedAt: nowIso() }
-                        : entry,
-                    ),
-                  },
-                  `Remove artwork for ${track.title}`,
-                )
-              })
-            }
-            onDelete={() =>
-              run(async () => {
-                await deleteRepoFile(token, track.file, `Delete ${track.title}`)
-                if (track.artwork) {
-                  await deleteRepoFile(token, track.artwork, `Delete artwork for ${track.title}`)
-                }
-                const latest = await fetchLibraryFile(token)
-                await saveLibrary(
-                  {
-                    ...latest.library,
-                    tracks: latest.library.tracks.filter((entry) => entry.id !== track.id),
-                    playlists: latest.library.playlists.map((playlist) => ({
-                      ...playlist,
-                      trackIds: playlist.trackIds.filter((id) => id !== track.id),
-                    })),
-                  },
-                  `Delete ${track.title}`,
+                  saveLibrary,
                 )
               })
             }
           />
-        ))}
-      </section>
 
-      <PlaylistCreateForm
-        busy={busy}
-        onSubmit={(title) =>
-          run(async () => {
-            const id = uniqueId(slugify(title), library.playlists.map((playlist) => playlist.id))
-            const playlist: LibraryPlaylist = {
-              id,
-              title,
-              trackIds: [],
-              layout: 'list',
-              visible: true,
-            }
-            await saveLibrary(
-              {
-                ...library,
-                playlists: [...library.playlists, playlist],
-                display: {
-                  playlistOrder: [...library.display.playlistOrder, id],
-                },
-              },
-              `Create playlist ${title}`,
-            )
-          })
-        }
-      />
-
-      <section className="manage-block">
-        <h2 className="folio-entry">Playlists</h2>
-        {playlists.map((playlist, index) => (
-          <PlaylistEditor
-            key={playlist.id}
-            playlist={playlist}
-            tracks={library.tracks}
-            busy={busy}
-            onChange={(patch) =>
-              run(async () => {
-                await saveLibrary(
-                  {
-                    ...library,
-                    playlists: library.playlists.map((entry) =>
-                      entry.id === playlist.id ? { ...entry, ...patch } : entry,
-                    ),
-                  },
-                  `Edit playlist ${playlist.title}`,
-                )
-              })
-            }
-            onMove={(dir) =>
-              run(async () => {
-                const order = playlists.map((entry) => entry.id)
-                await saveLibrary(
-                  {
-                    ...library,
-                    display: { playlistOrder: moveItem(order, index, index + dir) },
-                  },
-                  'Reorder playlists',
-                )
-              })
-            }
-            onDelete={() =>
-              run(async () => {
-                await saveLibrary(
-                  {
-                    ...library,
-                    playlists: library.playlists.filter((entry) => entry.id !== playlist.id),
-                    display: {
-                      playlistOrder: library.display.playlistOrder.filter(
-                        (id) => id !== playlist.id,
+          <section className="manage-block">
+            <h2 className="folio-entry">Tracks</h2>
+            {library.tracks.map((track) => (
+              <TrackEditor
+                key={track.id}
+                track={track}
+                library={library}
+                busy={busy}
+                onSave={(patch) =>
+                  run(async () => {
+                    const next = {
+                      ...library,
+                      tracks: library.tracks.map((entry) =>
+                        entry.id === track.id
+                          ? { ...entry, ...patch, updatedAt: nowIso() }
+                          : entry,
                       ),
-                    },
-                  },
-                  `Delete playlist ${playlist.title}`,
-                )
-              })
-            }
-            onCover={(file) =>
+                    }
+                    await saveLibrary(next, `Edit ${track.title}`)
+                  })
+                }
+                onReplace={(file, versionLabel) =>
+                  run(async () => {
+                    const controller = beginConvert()
+                    await replaceTrack(
+                      token,
+                      library,
+                      track,
+                      file,
+                      versionLabel,
+                      setProgress,
+                      setConvertProgress,
+                      controller.signal,
+                    )
+                  })
+                }
+                onArtwork={(file) =>
+                  run(async () => {
+                    const ext = fileExtension(file.name)
+                    const path = `artwork/${track.id}-v${Date.now()}.${ext}`
+                    await uploadRepoFile(token, path, file, `Artwork for ${track.title}`, setProgress, track.artwork)
+                    const latest = await fetchLibraryFile(token)
+                    await saveLibrary(
+                      {
+                        ...latest.library,
+                        tracks: latest.library.tracks.map((entry) =>
+                          entry.id === track.id
+                            ? { ...entry, artwork: path, updatedAt: nowIso() }
+                            : entry,
+                        ),
+                      },
+                      `Set artwork for ${track.title}`,
+                    )
+                  })
+                }
+                onRemoveArtwork={() =>
+                  run(async () => {
+                    if (track.artwork) await deleteRepoFile(token, track.artwork, `Remove artwork for ${track.title}`)
+                    const latest = await fetchLibraryFile(token)
+                    await saveLibrary(
+                      {
+                        ...latest.library,
+                        tracks: latest.library.tracks.map((entry) =>
+                          entry.id === track.id
+                            ? { ...entry, artwork: undefined, updatedAt: nowIso() }
+                            : entry,
+                        ),
+                      },
+                      `Remove artwork for ${track.title}`,
+                    )
+                  })
+                }
+                onDelete={() =>
+                  run(async () => {
+                    await deleteRepoFile(token, track.file, `Delete ${track.title}`)
+                    if (track.artwork) {
+                      await deleteRepoFile(token, track.artwork, `Delete artwork for ${track.title}`)
+                    }
+                    const latest = await fetchLibraryFile(token)
+                    await saveLibrary(
+                      {
+                        ...latest.library,
+                        tracks: latest.library.tracks.filter((entry) => entry.id !== track.id),
+                        playlists: latest.library.playlists.map((playlist) => ({
+                          ...playlist,
+                          trackIds: playlist.trackIds.filter((id) => id !== track.id),
+                        })),
+                      },
+                      `Delete ${track.title}`,
+                    )
+                  })
+                }
+              />
+            ))}
+          </section>
+
+          <DefaultArtworkForm
+            busy={busy}
+            library={library}
+            onSubmit={(file) =>
               run(async () => {
                 const ext = fileExtension(file.name)
-                const path = `artwork/playlist-${playlist.id}-v${Date.now()}.${ext}`
-                await uploadRepoFile(token, path, file, `Cover for ${playlist.title}`, setProgress, playlist.cover)
+                const path = `artwork/default-v${Date.now()}.${ext}`
+                await uploadRepoFile(token, path, file, 'Update default artwork', setProgress, library.defaultArtwork ?? undefined)
                 const latest = await fetchLibraryFile(token)
                 await saveLibrary(
-                  {
-                    ...latest.library,
-                    playlists: latest.library.playlists.map((entry) =>
-                      entry.id === playlist.id ? { ...entry, cover: path } : entry,
-                    ),
-                  },
-                  `Set cover for ${playlist.title}`,
+                  { ...latest.library, defaultArtwork: path },
+                  'Set default artwork',
                 )
               })
             }
           />
-        ))}
-      </section>
+        </div>
+
+        <div className="manage-col">
+          <section className="manage-block">
+            <h2 className="folio-entry">Playlists</h2>
+            <PlaylistCreateForm
+              busy={busy}
+              onSubmit={(title) =>
+                run(async () => {
+                  const id = uniqueId(slugify(title), library.playlists.map((playlist) => playlist.id))
+                  const playlist: LibraryPlaylist = {
+                    id,
+                    title,
+                    trackIds: [],
+                    layout: 'list',
+                    visible: true,
+                  }
+                  await saveLibrary(
+                    {
+                      ...library,
+                      playlists: [...library.playlists, playlist],
+                      display: {
+                        playlistOrder: [...library.display.playlistOrder, id],
+                      },
+                    },
+                    `Create playlist ${title}`,
+                  )
+                })
+              }
+            />
+            {playlists.map((playlist, index) => (
+              <PlaylistEditor
+                key={playlist.id}
+                playlist={playlist}
+                tracks={library.tracks}
+                busy={busy}
+                onChange={(patch) =>
+                  run(async () => {
+                    await saveLibrary(
+                      {
+                        ...library,
+                        playlists: library.playlists.map((entry) =>
+                          entry.id === playlist.id ? { ...entry, ...patch } : entry,
+                        ),
+                      },
+                      `Edit playlist ${playlist.title}`,
+                    )
+                  })
+                }
+                onMove={(dir) =>
+                  run(async () => {
+                    const order = playlists.map((entry) => entry.id)
+                    await saveLibrary(
+                      {
+                        ...library,
+                        display: { playlistOrder: moveItem(order, index, index + dir) },
+                      },
+                      'Reorder playlists',
+                    )
+                  })
+                }
+                onDelete={() =>
+                  run(async () => {
+                    await saveLibrary(
+                      {
+                        ...library,
+                        playlists: library.playlists.filter((entry) => entry.id !== playlist.id),
+                        display: {
+                          playlistOrder: library.display.playlistOrder.filter(
+                            (id) => id !== playlist.id,
+                          ),
+                        },
+                      },
+                      `Delete playlist ${playlist.title}`,
+                    )
+                  })
+                }
+                onCover={(file) =>
+                  run(async () => {
+                    const ext = fileExtension(file.name)
+                    const path = `artwork/playlist-${playlist.id}-v${Date.now()}.${ext}`
+                    await uploadRepoFile(token, path, file, `Cover for ${playlist.title}`, setProgress, playlist.cover)
+                    const latest = await fetchLibraryFile(token)
+                    await saveLibrary(
+                      {
+                        ...latest.library,
+                        playlists: latest.library.playlists.map((entry) =>
+                          entry.id === playlist.id ? { ...entry, cover: path } : entry,
+                        ),
+                      },
+                      `Set cover for ${playlist.title}`,
+                    )
+                  })
+                }
+              />
+            ))}
+          </section>
+        </div>
+      </div>
     </article>
   )
 }
@@ -563,10 +573,16 @@ async function replaceTrack(
 function UploadTrackForm({
   busy,
   library,
+  convertProgress,
+  uploadProgress,
+  onCancelConvert,
   onSubmit,
 }: {
   busy: boolean
   library: Library
+  convertProgress: number | null
+  uploadProgress: number | null
+  onCancelConvert: () => void
   onSubmit: (payload: {
     file: File
     title: string
@@ -580,7 +596,8 @@ function UploadTrackForm({
   const [downloadable, setDownloadable] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [artwork, setArtwork] = useState<File | null>(null)
-  void library
+  const artworkPreview = useFilePreview(artwork)
+  const previewSrc = artworkPreview ?? defaultArtworkUrl(library)
   return (
     <form
       className="manage-form manage-block"
@@ -596,7 +613,7 @@ function UploadTrackForm({
         })
       }}
     >
-      <h2 className="folio-entry">Upload track</h2>
+      <h2 className="folio-entry">Add track</h2>
       <label>
         Audio
         <input
@@ -609,68 +626,106 @@ function UploadTrackForm({
           }}
         />
       </label>
-      <label>
-        Title
-        <input value={title} onChange={(event) => setTitle(event.target.value)} />
-      </label>
-      <label>
-        Artist
-        <input value={artist} onChange={(event) => setArtist(event.target.value)} />
-      </label>
-      <label>
-        Artwork
-        <input
-          type="file"
-          accept=".jpg,.jpeg,.png,.webp,image/*"
-          onChange={(event) => setArtwork(event.target.files?.[0] ?? null)}
-        />
-      </label>
-      <label className="manage-check">
-        <input
-          type="checkbox"
-          checked={downloadable}
-          onChange={(event) => setDownloadable(event.target.checked)}
-        />
-        Downloadable
-      </label>
-      <button type="submit" className="post-action-btn" disabled={busy}>
-        UPLOAD
-      </button>
+      <div className="manage-pair">
+        <label>
+          Title
+          <input value={title} onChange={(event) => setTitle(event.target.value)} />
+        </label>
+        <label>
+          Artist
+          <input value={artist} onChange={(event) => setArtist(event.target.value)} />
+        </label>
+      </div>
+      <div className="manage-art-row">
+        <img className="manage-thumb" src={previewSrc} alt="" />
+        <label>
+          Artwork
+          <input
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,image/*"
+            onChange={(event) => setArtwork(event.target.files?.[0] ?? null)}
+          />
+          <span className="manage-hint">optional, uses default artwork if empty</span>
+        </label>
+      </div>
+      <div className="manage-row">
+        <label className="manage-check">
+          <input
+            type="checkbox"
+            checked={downloadable}
+            onChange={(event) => setDownloadable(event.target.checked)}
+          />
+          Downloadable
+        </label>
+        <button type="submit" className="post-action-btn" disabled={busy}>
+          UPLOAD
+        </button>
+      </div>
+      {convertProgress != null ? (
+        <div className="manage-convert">
+          <p className="manage-progress">CONVERTING {Math.round(convertProgress * 100)}%</p>
+          <div
+            className="manage-progress-bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(convertProgress * 100)}
+          >
+            <span style={{ width: `${Math.round(convertProgress * 100)}%` }} />
+          </div>
+          <button type="button" className="post-action-btn" onClick={onCancelConvert}>
+            CANCEL
+          </button>
+        </div>
+      ) : uploadProgress != null ? (
+        <p className="manage-progress">Upload {Math.round(uploadProgress * 100)}%</p>
+      ) : null}
     </form>
   )
 }
 
 function DefaultArtworkForm({
   busy,
+  library,
   onSubmit,
 }: {
   busy: boolean
+  library: Library
   onSubmit: (file: File) => void
 }) {
   const [file, setFile] = useState<File | null>(null)
+  const preview = useFilePreview(file)
   return (
-    <form
-      className="manage-form manage-block"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (file) onSubmit(file)
-      }}
-    >
-      <h2 className="folio-entry">Default artwork</h2>
-      <input
-        type="file"
-        accept=".jpg,.jpeg,.png,.webp,image/*"
-        onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-      />
-      <button type="submit" className="post-action-btn" disabled={busy}>
-        SAVE ARTWORK
-      </button>
-    </form>
+    <details className="manage-default-art manage-block">
+      <summary>
+        <img className="manage-thumb is-small" src={preview ?? defaultArtworkUrl(library)} alt="" />
+        <span>Default artwork</span>
+      </summary>
+      <form
+        className="manage-form"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (file) onSubmit(file)
+        }}
+      >
+        <div className="manage-row">
+          <input
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,image/*"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          />
+          <button type="submit" className="post-action-btn" disabled={busy}>
+            SAVE ARTWORK
+          </button>
+        </div>
+      </form>
+    </details>
   )
 }
 
 function TrackEditor({
   track,
+  library,
   busy,
   onSave,
   onReplace,
@@ -679,6 +734,7 @@ function TrackEditor({
   onDelete,
 }: {
   track: LibraryTrack
+  library: Library
   busy: boolean
   onSave: (patch: Partial<LibraryTrack>) => void
   onReplace: (file: File, versionLabel: string) => void
@@ -692,73 +748,100 @@ function TrackEditor({
   const [versionLabel, setVersionLabel] = useState(track.versionLabel ?? '')
   const [replaceFile, setReplaceFile] = useState<File | null>(null)
   const [artwork, setArtwork] = useState<File | null>(null)
+  const artworkPreview = useFilePreview(artwork)
+  const thumb = artworkPreview ?? trackArtworkUrl(library, track)
   return (
-    <div className="manage-card">
-      <p className="manage-card-kicker">
-        {track.id} · v{track.version}
-      </p>
-      <label>
-        Title
-        <input value={title} onChange={(event) => setTitle(event.target.value)} />
-      </label>
-      <label>
-        Artist
-        <input value={artist} onChange={(event) => setArtist(event.target.value)} />
-      </label>
-      <label className="manage-check">
-        <input
-          type="checkbox"
-          checked={downloadable}
-          onChange={(event) => setDownloadable(event.target.checked)}
-        />
-        Downloadable
-      </label>
-      <button
-        type="button"
-        className="post-action-btn"
-        disabled={busy}
-        onClick={() =>
-          onSave({
-            title: title.trim() || track.title,
-            artist: artist.trim() || undefined,
-            downloadable,
-          })
-        }
-      >
-        SAVE
-      </button>
-      <label>
-        Replace audio
-        <input
-          type="file"
-          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aif,.aiff,audio/*"
-          onChange={(event) => setReplaceFile(event.target.files?.[0] ?? null)}
-        />
-      </label>
-      <label>
-        Version label
-        <input
-          value={versionLabel}
-          onChange={(event) => setVersionLabel(event.target.value)}
-        />
-      </label>
-      <button
-        type="button"
-        className="post-action-btn"
-        disabled={busy || !replaceFile}
-        onClick={() => replaceFile && onReplace(replaceFile, versionLabel.trim())}
-      >
-        REPLACE
-      </button>
-      <label>
-        Artwork
-        <input
-          type="file"
-          accept=".jpg,.jpeg,.png,.webp,image/*"
-          onChange={(event) => setArtwork(event.target.files?.[0] ?? null)}
-        />
-      </label>
+    <div className="manage-card manage-track">
+      <div className="manage-track-head">
+        <img className="manage-thumb" src={thumb} alt="" />
+        <div className="manage-track-copy">
+          <p className="manage-track-name">{track.title}</p>
+          <p className="manage-card-kicker">
+            v{track.version}
+            {track.versionLabel ? ` · ${track.versionLabel}` : ''}
+            {track.downloadable ? ' · downloadable' : ''}
+          </p>
+        </div>
+        <div className="manage-row manage-track-actions">
+          <label className="manage-file-btn">
+            REPLACE
+            <input
+              type="file"
+              accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aif,.aiff,audio/*"
+              onChange={(event) => setReplaceFile(event.target.files?.[0] ?? null)}
+            />
+          </label>
+          <button
+            type="button"
+            className={`post-action-btn${downloadable ? ' is-open' : ''}`}
+            disabled={busy}
+            onClick={() => {
+              const next = !downloadable
+              setDownloadable(next)
+              onSave({
+                title: title.trim() || track.title,
+                artist: artist.trim() || undefined,
+                downloadable: next,
+              })
+            }}
+          >
+            DOWNLOAD
+          </button>
+          <button type="button" className="post-action-btn" disabled={busy} onClick={onDelete}>
+            DELETE
+          </button>
+        </div>
+      </div>
+      <div className="manage-pair">
+        <label>
+          Title
+          <input value={title} onChange={(event) => setTitle(event.target.value)} />
+        </label>
+        <label>
+          Artist
+          <input value={artist} onChange={(event) => setArtist(event.target.value)} />
+        </label>
+      </div>
+      <div className="manage-pair">
+        <label>
+          Version label
+          <input
+            value={versionLabel}
+            onChange={(event) => setVersionLabel(event.target.value)}
+          />
+        </label>
+        <label>
+          Artwork
+          <input
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,image/*"
+            onChange={(event) => setArtwork(event.target.files?.[0] ?? null)}
+          />
+        </label>
+      </div>
       <div className="manage-row">
+        <button
+          type="button"
+          className="post-action-btn"
+          disabled={busy}
+          onClick={() =>
+            onSave({
+              title: title.trim() || track.title,
+              artist: artist.trim() || undefined,
+              downloadable,
+            })
+          }
+        >
+          SAVE
+        </button>
+        <button
+          type="button"
+          className="post-action-btn"
+          disabled={busy || !replaceFile}
+          onClick={() => replaceFile && onReplace(replaceFile, versionLabel.trim())}
+        >
+          REPLACE
+        </button>
         <button
           type="button"
           className="post-action-btn"
@@ -775,9 +858,6 @@ function TrackEditor({
         >
           REMOVE ARTWORK
         </button>
-        <button type="button" className="post-action-btn" disabled={busy} onClick={onDelete}>
-          DELETE
-        </button>
       </div>
     </div>
   )
@@ -793,7 +873,7 @@ function PlaylistCreateForm({
   const [title, setTitle] = useState('')
   return (
     <form
-      className="manage-form manage-block"
+      className="manage-form manage-create"
       onSubmit={(event) => {
         event.preventDefault()
         if (!title.trim()) return
@@ -801,9 +881,8 @@ function PlaylistCreateForm({
         setTitle('')
       }}
     >
-      <h2 className="folio-entry">New playlist</h2>
-      <label>
-        Title
+      <label className="manage-inline">
+        New playlist
         <input value={title} onChange={(event) => setTitle(event.target.value)} />
       </label>
       <button type="submit" className="post-action-btn" disabled={busy}>
@@ -833,7 +912,11 @@ function PlaylistEditor({
   const [title, setTitle] = useState(playlist.title)
   const [description, setDescription] = useState(playlist.description ?? '')
   const [cover, setCover] = useState<File | null>(null)
+  const coverPreview = useFilePreview(cover)
   const unused = tracks.filter((track) => !playlist.trackIds.includes(track.id))
+  const coverSrc =
+    coverPreview ??
+    (playlist.cover ? libraryFileUrl(playlist.cover, playlist.cover) : ARTWORK_PLACEHOLDER)
 
   const reorder = (from: number, to: number) => {
     onChange({ trackIds: moveItem(playlist.trackIds, from, to) })
@@ -846,39 +929,64 @@ function PlaylistEditor({
   }
 
   return (
-    <div className="manage-card">
-      <label>
-        Title
-        <input value={title} onChange={(event) => setTitle(event.target.value)} />
-      </label>
-      <label>
-        Description
-        <input
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </label>
-      <label>
-        Layout
-        <select
-          value={playlist.layout}
-          onChange={(event) =>
-            onChange({ layout: event.target.value as PlaylistLayout })
-          }
-        >
-          <option value="list">list</option>
-          <option value="grid">grid</option>
-          <option value="compact">compact</option>
-        </select>
-      </label>
-      <label className="manage-check">
-        <input
-          type="checkbox"
-          checked={playlist.visible}
-          onChange={(event) => onChange({ visible: event.target.checked })}
-        />
-        Visible
-      </label>
+    <div className="manage-card manage-playlist">
+      <div className="manage-playlist-head">
+        <img className="manage-thumb" src={coverSrc} alt="" />
+        <div className="manage-playlist-fields">
+          <div className="manage-pair">
+            <label>
+              Title
+              <input value={title} onChange={(event) => setTitle(event.target.value)} />
+            </label>
+            <label>
+              Description
+              <input
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </label>
+          </div>
+          <div className="manage-row">
+            <label className="manage-inline">
+              Layout
+              <select
+                value={playlist.layout}
+                onChange={(event) =>
+                  onChange({ layout: event.target.value as PlaylistLayout })
+                }
+              >
+                <option value="list">list</option>
+                <option value="grid">grid</option>
+                <option value="compact">compact</option>
+              </select>
+            </label>
+            <label className="manage-check">
+              <input
+                type="checkbox"
+                checked={playlist.visible}
+                onChange={(event) => onChange({ visible: event.target.checked })}
+              />
+              Visible
+            </label>
+            <label className="manage-file-btn">
+              COVER
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/*"
+                onChange={(event) => setCover(event.target.files?.[0] ?? null)}
+              />
+            </label>
+            <button
+              type="button"
+              className="post-action-btn"
+              disabled={busy || !cover}
+              onClick={() => cover && onCover(cover)}
+            >
+              SAVE COVER
+            </button>
+          </div>
+        </div>
+      </div>
       <div className="manage-row">
         <button
           type="button"
@@ -903,22 +1011,6 @@ function PlaylistEditor({
           DELETE
         </button>
       </div>
-      <label>
-        Cover
-        <input
-          type="file"
-          accept=".jpg,.jpeg,.png,.webp,image/*"
-          onChange={(event) => setCover(event.target.files?.[0] ?? null)}
-        />
-      </label>
-      <button
-        type="button"
-        className="post-action-btn"
-        disabled={busy || !cover}
-        onClick={() => cover && onCover(cover)}
-      >
-        SAVE COVER
-      </button>
       <ol className="manage-track-order">
         {playlist.trackIds.map((id, index) => {
           const track = tracks.find((entry) => entry.id === id)
@@ -952,27 +1044,28 @@ function PlaylistEditor({
           )
         })}
       </ol>
-      {unused.length > 0 ? (
-        <label>
-          Add track
-          <select
-            defaultValue=""
-            onChange={(event) => {
-              const id = event.target.value
-              if (!id) return
-              onChange({ trackIds: [...playlist.trackIds, id] })
-              event.target.value = ''
-            }}
-          >
-            <option value="">Choose a track</option>
-            {unused.map((track) => (
-              <option key={track.id} value={track.id}>
-                {track.title}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
+      <label className="manage-add-track">
+        Add track
+        <select
+          defaultValue=""
+          disabled={busy || unused.length === 0}
+          onChange={(event) => {
+            const id = event.target.value
+            if (!id) return
+            onChange({ trackIds: [...playlist.trackIds, id] })
+            event.target.value = ''
+          }}
+        >
+          <option value="">
+            {unused.length === 0 ? 'No tracks left to add' : 'Choose a track'}
+          </option>
+          {unused.map((track) => (
+            <option key={track.id} value={track.id}>
+              {track.title}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   )
 }
