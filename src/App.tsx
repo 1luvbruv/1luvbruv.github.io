@@ -50,9 +50,10 @@ function AppShell() {
   const route = useRoute()
   const { publicReady, library } = useMusicLibrary()
   const baseSection = getSection(route.sectionId)
+  const playlists = visiblePlaylists(library)
   const section =
     publicReady && baseSection.id === 'music'
-      ? musicSectionFromLibrary(baseSection, visiblePlaylists(library))
+      ? musicSectionFromLibrary(baseSection, playlists)
       : baseSection
   const item = getItem(section, route.itemId)
   const sectionIndex = Math.max(
@@ -76,6 +77,16 @@ function AppShell() {
   useEffect(() => {
     if (!isBleed) setInverted(false)
   }, [isBleed])
+
+  useEffect(() => {
+    if (!publicReady || route.page === 'manage' || route.sectionId !== 'music') return
+    const first = playlists[0]
+    if (!first) return
+    const known = playlists.some((playlist) => playlist.id === route.itemId)
+    if (known) return
+    const next = `${window.location.pathname}${window.location.search}#/music/${first.id}`
+    window.location.replace(next)
+  }, [library, publicReady, route.itemId, route.page, route.sectionId])
 
   if (route.page === 'manage') {
     return (

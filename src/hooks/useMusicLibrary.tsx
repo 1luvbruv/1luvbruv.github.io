@@ -26,6 +26,29 @@ type MusicLibraryApi = {
 
 const MusicLibraryContext = createContext<MusicLibraryApi | null>(null)
 
+function cacheKey(): string {
+  return `rrrtfolio-music-library:${libraryBaseUrl()}`
+}
+
+function readCachedLibrary(): Library | null {
+  try {
+    const raw = localStorage.getItem(cacheKey())
+    if (!raw) return null
+    const data: unknown = JSON.parse(raw)
+    return isLibrary(data) ? data : null
+  } catch {
+    return null
+  }
+}
+
+function writeCachedLibrary(library: Library): void {
+  try {
+    localStorage.setItem(cacheKey(), JSON.stringify(library))
+  } catch {
+    // Ignore quota or private-mode failures; the live fetch still applies.
+  }
+}
+
 async function fetchLibrary(): Promise<Library> {
   const url = `${libraryBaseUrl()}/library.json?v=${Date.now()}`
   const response = await fetch(url, { cache: 'no-store' })
@@ -40,17 +63,19 @@ async function fetchLibrary(): Promise<Library> {
 }
 
 export function MusicLibraryProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<LibraryStatus>('loading')
-  const [library, setLibrary] = useState<Library>(EMPTY_LIBRARY)
+  const cached = typeof window !== 'undefined' ? readCachedLibrary() : null
+  const [status, setStatus] = useState<LibraryStatus>(cached ? 'ready' : 'loading')
+  const [library, setLibrary] = useState<Library>(cached ?? EMPTY_LIBRARY)
 
   const reload = useCallback(async () => {
     try {
       const next = await fetchLibrary()
       setLibrary(next)
+      writeCachedLibrary(next)
       setStatus('ready')
     } catch {
-      setLibrary(EMPTY_LIBRARY)
-      setStatus('error')
+      setLibrary((current) => (current.tracks.length > 0 || current.playlists.length > 0 ? current : EMPTY_LIBRARY))
+      setStatus((current) => (current === 'ready' ? 'ready' : 'error'))
     }
   }, [])
 
