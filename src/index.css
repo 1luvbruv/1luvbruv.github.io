@@ -2097,6 +2097,7 @@ html[data-theme='dark'] .app-hero {
 }
 
 .player {
+  position: relative;
   height: var(--player-h);
   min-height: var(--player-h);
   border-top: 1px solid var(--player-border);
@@ -2108,11 +2109,39 @@ html[data-theme='dark'] .app-hero {
   justify-content: flex-end;
 }
 
+.player > .grain {
+  z-index: 0;
+}
+
+.player .grain-mottle,
+.player .grain-noise,
+.player .grain-fibers,
+.player .grain-noise::after {
+  background-attachment: fixed;
+}
+
+[data-invert='on'] .player .grain-mottle,
+[data-invert='on'] .player .grain-noise,
+[data-invert='on'] .player .grain-fibers,
+html[data-theme='dark'] .player .grain-mottle,
+html[data-theme='dark'] .player .grain-noise,
+html[data-theme='dark'] .player .grain-fibers {
+  mix-blend-mode: overlay;
+  filter: none;
+}
+
+[data-invert='on'] .player .grain-noise::after,
+html[data-theme='dark'] .player .grain-noise::after {
+  mix-blend-mode: normal;
+  filter: none;
+}
+
 .player-rail {
   height: 3px;
   cursor: pointer;
   background: var(--player-rail);
   position: relative;
+  z-index: 1;
 }
 
 .player-rail-fill {
@@ -2123,6 +2152,8 @@ html[data-theme='dark'] .app-hero {
 }
 
 .player-row {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;

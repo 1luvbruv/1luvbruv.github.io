@@ -1,5 +1,6 @@
 import type { PointerEvent } from 'react'
 import { pad2 } from './IndexMark.tsx'
+import { PaperGrain } from './PaperGrain.tsx'
 import { useSoundCloudPlayer } from '../hooks/useSoundCloudPlayer.tsx'
 import { artworkSrc } from '../lib/soundcloudWidget.ts'
 
@@ -26,6 +27,7 @@ export function Player() {
 
   return (
     <aside className="player" aria-label="Music player">
+      <PaperGrain />
       <div
         className="player-rail"
         role="slider"
