@@ -3373,6 +3373,26 @@ canvas {
   color: var(--ink-crimson);
 }
 
+.manage-convert {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.manage-progress-bar {
+  width: min(280px, 100%);
+  height: 6px;
+  border: 1px solid var(--rule);
+  background: transparent;
+}
+
+.manage-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+}
+
 .manage-track-order {
   list-style: none;
   margin: 8px 0 0;

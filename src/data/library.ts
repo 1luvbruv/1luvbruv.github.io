@@ -3,7 +3,7 @@ export const MUSIC_REPO = '1luvbruv/rrrtfolio-music'
 export const MUSIC_SOFT_LIMIT_KB = 1024 * 1024
 export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 
-export const AUDIO_EXTENSIONS = ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg'] as const
+export const AUDIO_EXTENSIONS = ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'aif', 'aiff'] as const
 export const ARTWORK_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'] as const
 
 export type PlaylistLayout = 'list' | 'grid' | 'compact'

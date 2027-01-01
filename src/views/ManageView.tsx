@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState, type DragEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import {
   ARTWORK_EXTENSIONS,
   AUDIO_EXTENSIONS,
   EMPTY_LIBRARY,
-  MAX_UPLOAD_BYTES,
   MUSIC_SOFT_LIMIT_KB,
   fileExtension,
   nowIso,
@@ -26,6 +25,11 @@ import {
   storeManageToken,
   uploadRepoFile,
 } from '../lib/githubMusic.ts'
+import {
+  cancelAudioConversion,
+  prepareUploadAudio,
+  titleFromFileName,
+} from '../lib/convertAudio.ts'
 
 const TOKEN_HELP = 'https://github.com/settings/personal-access-tokens/new'
 
@@ -46,7 +50,9 @@ export function ManageView() {
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
+  const [convertProgress, setConvertProgress] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const convertAbort = useRef<AbortController | null>(null)
 
   useEffect(() => {
     const meta = document.createElement('meta')
@@ -97,7 +103,21 @@ export function ManageView() {
     } finally {
       setBusy(false)
       setProgress(null)
+      setConvertProgress(null)
+      convertAbort.current = null
     }
+  }
+
+  const beginConvert = () => {
+    convertAbort.current?.abort()
+    const controller = new AbortController()
+    convertAbort.current = controller
+    return controller
+  }
+
+  const cancelConvert = () => {
+    convertAbort.current?.abort()
+    cancelAudioConversion()
   }
 
   const onSignIn = (event: FormEvent) => {
@@ -177,7 +197,23 @@ export function ManageView() {
           {sizeRatio >= 0.8 ? ' — above 80% of the soft limit.' : '.'}
         </p>
       ) : null}
-      {progress != null ? (
+      {convertProgress != null ? (
+        <div className="manage-convert">
+          <p className="manage-progress">CONVERTING {Math.round(convertProgress * 100)}%</p>
+          <div
+            className="manage-progress-bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(convertProgress * 100)}
+          >
+            <span style={{ width: `${Math.round(convertProgress * 100)}%` }} />
+          </div>
+          <button type="button" className="post-action-btn" onClick={cancelConvert}>
+            CANCEL
+          </button>
+        </div>
+      ) : progress != null ? (
         <p className="manage-progress">Upload {Math.round(progress * 100)}%</p>
       ) : null}
       {status ? <p className="manage-status">{status}</p> : null}
@@ -188,7 +224,17 @@ export function ManageView() {
         library={library}
         onSubmit={(payload) =>
           run(async () => {
-            await uploadNewTrack(token, library, sha, payload, setProgress, saveLibrary)
+            const controller = beginConvert()
+            await uploadNewTrack(
+              token,
+              library,
+              sha,
+              payload,
+              setProgress,
+              setConvertProgress,
+              controller.signal,
+              saveLibrary,
+            )
           })
         }
       />
@@ -231,7 +277,17 @@ export function ManageView() {
             }
             onReplace={(file, versionLabel) =>
               run(async () => {
-                await replaceTrack(token, library, track, file, versionLabel, setProgress)
+                const controller = beginConvert()
+                await replaceTrack(
+                  token,
+                  library,
+                  track,
+                  file,
+                  versionLabel,
+                  setProgress,
+                  setConvertProgress,
+                  controller.signal,
+                )
               })
             }
             onArtwork={(file) =>
@@ -405,18 +461,23 @@ async function uploadNewTrack(
     downloadable: boolean
   },
   setProgress: (value: number | null) => void,
+  setConvertProgress: (value: number | null) => void,
+  signal: AbortSignal,
   saveLibrary: (library: Library, message: string) => Promise<void>,
 ) {
   const ext = fileExtension(payload.file.name)
   if (!AUDIO_EXTENSIONS.includes(ext as (typeof AUDIO_EXTENSIONS)[number])) {
-    throw new Error('Use mp3, wav, flac, m4a, aac, or ogg.')
+    throw new Error('Use mp3, wav, flac, m4a, aac, ogg, aif, or aiff.')
   }
-  if (payload.file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('File is over 100 MB. Export a 320 kbps MP3 and try again.')
-  }
+  const file = await prepareUploadAudio(payload.file, {
+    signal,
+    onConvertProgress: (ratio) => setConvertProgress(ratio),
+  })
+  setConvertProgress(null)
+  const storedExt = fileExtension(file.name)
   const id = uniqueId(slugify(payload.title), library.tracks.map((track) => track.id))
-  const path = `tracks/${id}-v1.${ext}`
-  await uploadRepoFile(token, path, payload.file, `Upload ${payload.title}`, setProgress)
+  const path = `tracks/${id}-v1.${storedExt}`
+  await uploadRepoFile(token, path, file, `Upload ${payload.title}`, setProgress)
   let artwork: string | undefined
   if (payload.artwork) {
     const artExt = fileExtension(payload.artwork.name)
@@ -426,7 +487,7 @@ async function uploadNewTrack(
     artwork = `artwork/${id}-v1.${artExt}`
     await uploadRepoFile(token, artwork, payload.artwork, `Artwork for ${payload.title}`, setProgress)
   }
-  const durationSec = await readAudioDuration(payload.file)
+  const durationSec = await readAudioDuration(file)
   const stamp = nowIso()
   const track: LibraryTrack = {
     id,
@@ -458,18 +519,23 @@ async function replaceTrack(
   file: File,
   versionLabel: string,
   setProgress: (value: number | null) => void,
+  setConvertProgress: (value: number | null) => void,
+  signal: AbortSignal,
 ) {
   const ext = fileExtension(file.name)
   if (!AUDIO_EXTENSIONS.includes(ext as (typeof AUDIO_EXTENSIONS)[number])) {
-    throw new Error('Use mp3, wav, flac, m4a, aac, or ogg.')
+    throw new Error('Use mp3, wav, flac, m4a, aac, ogg, aif, or aiff.')
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('File is over 100 MB. Export a 320 kbps MP3 and try again.')
-  }
+  const prepared = await prepareUploadAudio(file, {
+    signal,
+    onConvertProgress: (ratio) => setConvertProgress(ratio),
+  })
+  setConvertProgress(null)
+  const storedExt = fileExtension(prepared.name)
   const version = track.version + 1
-  const path = `tracks/${track.id}-v${version}.${ext}`
-  await uploadRepoFile(token, path, file, `Replace ${track.title}`, setProgress, track.file)
-  const durationSec = await readAudioDuration(file)
+  const path = `tracks/${track.id}-v${version}.${storedExt}`
+  await uploadRepoFile(token, path, prepared, `Replace ${track.title}`, setProgress, track.file)
+  const durationSec = await readAudioDuration(prepared)
   const latest = await fetchLibraryFile(token)
   await putLibraryFile(
     token,
@@ -535,8 +601,12 @@ function UploadTrackForm({
         Audio
         <input
           type="file"
-          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,audio/*"
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aif,.aiff,audio/*"
+          onChange={(event) => {
+            const next = event.target.files?.[0] ?? null
+            setFile(next)
+            if (next && !title.trim()) setTitle(titleFromFileName(next.name))
+          }}
         />
       </label>
       <label>
@@ -661,7 +731,7 @@ function TrackEditor({
         Replace audio
         <input
           type="file"
-          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,audio/*"
+          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aif,.aiff,audio/*"
           onChange={(event) => setReplaceFile(event.target.files?.[0] ?? null)}
         />
       </label>
