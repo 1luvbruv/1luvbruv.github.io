@@ -3142,3 +3142,254 @@ canvas {
     padding: 5px 8px;
   }
 }
+
+.html5-audio {
+  display: none;
+}
+
+.library-cover,
+.library-track-art {
+  display: block;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.library-cover {
+  width: min(220px, 100%);
+  height: auto;
+  margin: 0 0 18px;
+}
+
+.library-tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 42em;
+}
+
+.library-tracks.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  max-width: none;
+}
+
+.library-tracks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.library-tracks.is-grid li {
+  flex-direction: column;
+  align-items: stretch;
+  border-top: 0;
+  padding: 0;
+}
+
+.library-tracks.is-compact li {
+  padding: 4px 0;
+}
+
+.library-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.library-track-art {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+
+.library-tracks.is-compact .library-track-art {
+  width: 28px;
+  height: 28px;
+}
+
+.library-tracks.is-grid .library-track {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.library-tracks.is-grid .library-track-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.library-track-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.library-track-title,
+.library-track-artist,
+.library-track-version,
+.library-track-time,
+.library-playlist-nav a,
+.manage-card-kicker,
+.manage-size,
+.manage-progress,
+.manage-status,
+.manage-error,
+.manage-steps,
+.manage-form label,
+.manage-check {
+  font-family: var(--mono);
+  font-style: normal;
+}
+
+.library-track-title {
+  font-size: 14px;
+}
+
+.library-track-artist,
+.library-track-version,
+.library-track-time,
+.manage-card-kicker {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.library-tracks li.is-active .library-track-title {
+  color: var(--ink-kingdom);
+}
+
+.library-track-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.library-track-actions .post-action-btn {
+  text-decoration: none;
+}
+
+.library-playlist-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+.library-playlist-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.library-playlist-nav a.is-active,
+.library-playlist-nav a:hover,
+.library-playlist-nav a:focus-visible {
+  color: var(--ink-kingdom);
+}
+
+.folio.is-manage .folio-title {
+  max-width: none;
+}
+
+.manage-head,
+.manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.manage-head {
+  justify-content: space-between;
+}
+
+.manage-steps {
+  margin: 0 0 18px;
+  padding-left: 1.2em;
+  max-width: 42em;
+  line-height: 1.5;
+}
+
+.manage-steps a {
+  color: var(--ink-kingdom);
+  text-decoration: none;
+}
+
+.manage-form,
+.manage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 42em;
+  margin: 0 0 22px;
+}
+
+.manage-form label,
+.manage-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.manage-form input,
+.manage-card input,
+.manage-card select {
+  font: inherit;
+  font-style: normal;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 8px;
+}
+
+.manage-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+}
+
+.manage-block {
+  margin-top: 8px;
+}
+
+.manage-size.is-warn,
+.manage-error {
+  color: var(--ink-crimson);
+}
+
+.manage-track-order {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.manage-track-order li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 860px) {
+  .library-tracks.is-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}

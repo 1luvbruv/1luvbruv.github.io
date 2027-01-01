@@ -1,7 +1,9 @@
 import { PostActions } from '../components/PostActions.tsx'
 import { IndexMark } from '../components/IndexMark.tsx'
 import type { CatalogItem, MusicItem, Section } from '../data/catalog.ts'
+import { useMusicLibrary } from '../hooks/useMusicLibrary.tsx'
 import { useSoundCloudPlayer } from '../hooks/useSoundCloudPlayer.tsx'
+import { LibraryMusicView } from './LibraryMusicView.tsx'
 
 type MusicViewProps = {
   section: Section
@@ -14,7 +16,17 @@ function isMusicItem(item: CatalogItem): item is MusicItem {
 }
 
 export function MusicView({ section, item, itemIndex }: MusicViewProps) {
+  const { publicReady, library } = useMusicLibrary()
   const { setMusicSlot, loadUrl } = useSoundCloudPlayer()
+
+  if (publicReady) {
+    const playlists = library.playlists.filter((playlist) => playlist.visible)
+    const index = Math.max(
+      1,
+      playlists.findIndex((playlist) => playlist.id === item.id) + 1,
+    )
+    return <LibraryMusicView playlistId={item.id} itemIndex={index || itemIndex} />
+  }
 
   if (!isMusicItem(item)) {
     return null

@@ -12,6 +12,8 @@ import {
 export type Route = {
   sectionId: SectionId
   itemId: string
+  page?: 'manage'
+  trackId?: string
 }
 
 function isSectionId(value: string | undefined): value is SectionId {
@@ -27,23 +29,40 @@ function resolveSectionId(value: string | undefined): SectionId {
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '').replace(/^\//, '')
   const parts = raw.split('/').filter(Boolean)
+  if (parts[0] === 'manage') {
+    return {
+      page: 'manage',
+      sectionId: DEFAULT_SECTION_ID,
+      itemId: DEFAULT_ITEM_ID,
+    }
+  }
   if (parts.length === 1 && parts[0] in ITEM_ALIASES) {
     const alias = ITEM_ALIASES[parts[0]]
     const section = getSection(alias.section)
     const item = getItem(section, alias.item)
     return { sectionId: section.id, itemId: item.id }
   }
-  const [sectionPart, itemPart] = parts
+  const [sectionPart, itemPart, trackPart] = parts
   const sectionId = resolveSectionId(sectionPart)
   const section = getSection(sectionId)
   const fallbackItem =
     sectionId === DEFAULT_SECTION_ID ? DEFAULT_ITEM_ID : section.items[0].id
+  if (sectionId === 'music' && itemPart) {
+    return {
+      sectionId,
+      itemId: itemPart,
+      trackId: trackPart,
+    }
+  }
   const item = getItem(section, itemPart || fallbackItem)
   return { sectionId: section.id, itemId: item.id }
 }
 
 export function toHash(sectionId: SectionId, itemId?: string): string {
   const section = getSection(sectionId)
+  if (section.id === 'music' && itemId) {
+    return `#/${section.id}/${itemId}`
+  }
   const item = getItem(section, itemId)
   return `#/${section.id}/${item.id}`
 }
@@ -72,10 +91,13 @@ export function ensureDefaultHash(): void {
     return
   }
   const raw = window.location.hash.replace(/^#/, '').replace(/^\//, '')
-  const short = raw.split('/').filter(Boolean)[0]
+  const parts = raw.split('/').filter(Boolean)
+  if (parts[0] === 'manage') return
+  const short = parts[0]
   if (short && short in ITEM_ALIASES && !raw.includes('/')) {
     return
   }
+  if (parts[0] === 'music' && parts[1]) return
   const route = parseHash(window.location.hash)
   const canonical = toHash(route.sectionId, route.itemId)
   if (window.location.hash !== canonical) {

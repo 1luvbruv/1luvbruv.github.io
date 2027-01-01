@@ -30,11 +30,19 @@ async function copyPermalink(url: string): Promise<boolean> {
 }
 
 /** Share + optional credits toggle for the current post. */
-export function PostActions() {
+export function PostActions({
+  title,
+  itemId,
+}: {
+  title?: string
+  itemId?: string
+} = {}) {
   const route = useRoute()
   const section = getSection(route.sectionId)
-  const item = getItem(section, route.itemId)
-  const credits = item.credits ?? []
+  const item = getItem(section, itemId ?? route.itemId)
+  const shareTitle = title ?? item.title
+  const shareId = itemId ?? item.id
+  const credits = itemId ? [] : (item.credits ?? [])
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const panelId = useId()
@@ -42,7 +50,7 @@ export function PostActions() {
   useEffect(() => {
     setOpen(false)
     setCopied(false)
-  }, [section.id, item.id])
+  }, [section.id, item.id, shareId])
 
   useEffect(() => {
     if (!copied) return
@@ -51,10 +59,10 @@ export function PostActions() {
   }, [copied])
 
   const onShare = async () => {
-    const url = permalinkFor(section.id, item.id)
+    const url = permalinkFor(section.id, shareId)
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: item.title, url })
+        await navigator.share({ title: shareTitle, url })
         return
       } catch {
         // Unavailable or canceled: fall through to clipboard.

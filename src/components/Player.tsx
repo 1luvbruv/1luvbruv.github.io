@@ -1,7 +1,9 @@
 import type { PointerEvent } from 'react'
 import { pad2 } from './IndexMark.tsx'
 import { PaperGrain } from './PaperGrain.tsx'
-import { useSoundCloudPlayer } from '../hooks/useSoundCloudPlayer.tsx'
+import { ARTWORK_PLACEHOLDER } from '../data/library.ts'
+import { useMusicLibrary } from '../hooks/useMusicLibrary.tsx'
+import { usePlayer } from '../hooks/usePlayer.ts'
 import { artworkSrc } from '../lib/soundcloudWidget.ts'
 
 function formatTime(seconds: number): string {
@@ -10,11 +12,14 @@ function formatTime(seconds: number): string {
 }
 
 export function Player() {
-  const player = useSoundCloudPlayer()
+  const player = usePlayer()
+  const { publicReady } = useMusicLibrary()
   const duration = player.duration
   const progress =
     duration > 0 ? Math.min(1, player.elapsed / duration) : 0
-  const art = artworkSrc(player.current?.artwork_url)
+  const art = publicReady
+    ? player.current?.artwork_url || ARTWORK_PLACEHOLDER
+    : artworkSrc(player.current?.artwork_url)
   const title = player.current?.title ?? player.setName
   const nextTitle = player.nextSound?.title
   const total = player.sounds.length

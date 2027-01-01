@@ -19,10 +19,41 @@ import { StickersView } from './views/StickersView.tsx'
 import { ImageWarm } from './components/ImageWarm.tsx'
 import { WorkStage } from './views/WorkStage.tsx'
 import { SoundCloudPlayerProvider } from './hooks/useSoundCloudPlayer.tsx'
+import { MusicLibraryProvider, useMusicLibrary } from './hooks/useMusicLibrary.tsx'
+import { Html5PlayerProvider } from './hooks/useHtml5Player.tsx'
+import { ManageView } from './views/ManageView.tsx'
+import { visiblePlaylists } from './data/library.ts'
+import type { CatalogItem, MusicItem, Section } from './data/catalog.ts'
 
-export default function App() {
+function musicSectionFromLibrary(
+  section: Section,
+  playlists: { id: string; title: string; description?: string; layout: string }[],
+): Section {
+  const items: CatalogItem[] = playlists.map(
+    (playlist): MusicItem => ({
+      id: playlist.id,
+      title: playlist.title,
+      kind: 'music',
+      kicker: playlist.layout,
+      note: playlist.description ?? '',
+      soundcloudUrl: '',
+    }),
+  )
+  return {
+    ...section,
+    deck: 'Self-hosted mixes, shanties, and field recordings.',
+    items: items.length > 0 ? items : section.items,
+  }
+}
+
+function AppShell() {
   const route = useRoute()
-  const section = getSection(route.sectionId)
+  const { publicReady, library } = useMusicLibrary()
+  const baseSection = getSection(route.sectionId)
+  const section =
+    publicReady && baseSection.id === 'music'
+      ? musicSectionFromLibrary(baseSection, visiblePlaylists(library))
+      : baseSection
   const item = getItem(section, route.itemId)
   const sectionIndex = Math.max(
     1,
@@ -46,8 +77,28 @@ export default function App() {
     if (!isBleed) setInverted(false)
   }, [isBleed])
 
+  if (route.page === 'manage') {
+    return (
+      <div className="shell" data-section="manage">
+        <Nav sectionId="music" sectionIndex={3} sectionCount={SECTIONS.length} />
+        <div className="workspace">
+          <main className="main">
+            <div className="main-scroll">
+              <div className="main-surface">
+                <PaperGrain />
+                <div className="main-body">
+                  <ManageView />
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <Player />
+      </div>
+    )
+  }
+
   return (
-    <SoundCloudPlayerProvider>
     <div
       className={`shell${isBleed ? ' is-bleed' : ''}`}
       data-invert={inverted ? 'on' : 'off'}
@@ -137,6 +188,17 @@ export default function App() {
       </div>
       <Player />
     </div>
-    </SoundCloudPlayerProvider>
+  )
+}
+
+export default function App() {
+  return (
+    <MusicLibraryProvider>
+      <SoundCloudPlayerProvider>
+        <Html5PlayerProvider>
+          <AppShell />
+        </Html5PlayerProvider>
+      </SoundCloudPlayerProvider>
+    </MusicLibraryProvider>
   )
 }
